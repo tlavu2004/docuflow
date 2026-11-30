@@ -1,444 +1,267 @@
-# DocuFlow --- Product & Technical Blueprint
+# DocuFlow — Product and Technical Blueprint
 
-> **Phiên bản:** 1.0\
-> **Loại sản phẩm:** AI document processing SaaS\
-> **Phạm vi khởi đầu:** Invoice-first (xử lý hóa đơn đầu vào)\
-> **Mô hình phát triển:** Solo developer, vibe coding có kiểm soát\
-> **Định hướng:** Cân bằng giữa giá trị portfolio, khả năng triển khai
-> thực tế và tiềm năng thương mại
-
-------------------------------------------------------------------------
+| Project detail | Decision |
+| --- | --- |
+| Version | 1.0 |
+| Product | AI document processing SaaS |
+| Initial scope | Incoming supplier invoices |
+| Development model | One developer using AI assistance, with human review of plans and changes |
+| Objectives | Build a useful portfolio project, deploy a working product, and test its commercial potential |
 
 ## 1. Executive summary
 
-**DocuFlow** là ứng dụng xử lý hóa đơn bằng AI. Người dùng tải lên hóa
-đơn ở dạng PDF hoặc ảnh; hệ thống trích xuất thông tin hóa đơn và các
-dòng hàng, chuẩn hóa dữ liệu, kiểm tra các quy tắc cơ bản, cho phép
-người dùng rà soát/chỉnh sửa, sau đó xuất dữ liệu sang CSV hoặc JSON.
+DocuFlow turns a supplier invoice into structured financial data that a person can check, correct, approve, and export. A user uploads a PDF or image. The application extracts the invoice header and line items, normalizes the values, checks them for inconsistencies, and presents them alongside the source document. After approval, the user can export CSV or JSON for use in another tool.
 
-Luồng giá trị cốt lõi:
-
-``` text
-Upload document
-      |
-      v
+```text
+Upload invoice
+  ↓
 Store original file
-      |
-      v
+  ↓
 Queue extraction job
-      |
-      v
-OCR / document understanding
-      |
-      v
+  ↓
+Extract invoice data with OCR and document understanding
+  ↓
 Normalize structured data
-      |
-      v
+  ↓
 Validate fields and business rules
-      |
-      v
-Human review and correction
-      |
-      v
-Approve
-      |
-      v
-Export CSV / JSON
+  ↓
+Review and correct against the source
+  ↓
+Approve invoice
+  ↓
+Export CSV or JSON
 ```
 
-### Quyết định sản phẩm
+### What the MVP must demonstrate
 
-Không định vị DocuFlow đơn thuần là "AI đọc PDF". Sản phẩm tập trung vào
-việc biến hóa đơn thành **dữ liệu tài chính có cấu trúc, có thể kiểm
-tra, chỉnh sửa và xuất ra để sử dụng tiếp**.
+A user can complete the following workflow in one workspace.
 
-### MVP phải chứng minh được điều gì?
+1. Sign in and select a workspace.
+2. Upload one invoice as a PDF or image.
+3. Track its processing status.
+4. Inspect the extracted header fields and line items.
+5. Identify missing values and fields that need attention.
+6. Correct inaccurate data.
+7. Approve the invoice.
+8. Export the approved data as CSV or JSON.
 
-Một người dùng có thể:
+The success criterion is one complete, usable workflow. Additional AI features and architectural complexity can wait until the workflow works reliably.
 
-1.  Đăng nhập và làm việc trong workspace.
-2.  Tải lên một hóa đơn PDF hoặc ảnh.
-3.  Theo dõi trạng thái xử lý.
-4.  Xem các trường dữ liệu được trích xuất, bao gồm line items.
-5.  Nhận biết trường nào thiếu hoặc cần kiểm tra.
-6.  Chỉnh sửa dữ liệu sai.
-7.  Phê duyệt hóa đơn.
-8.  Xuất dữ liệu đã duyệt sang CSV hoặc JSON.
+## 2. Market opportunity and target users
 
-**Nguyên tắc:** MVP chạy được một luồng nghiệp vụ hoàn chỉnh quan trọng
-hơn việc có thật nhiều tính năng AI hoặc kiến trúc phức tạp.
+### 2.1. Why document processing?
 
-------------------------------------------------------------------------
+Businesses receive operational data in PDFs, scanned images, email attachments, and forms. Staff read the documents, re-enter the values in a spreadsheet or accounting system, and check their work.
 
-## 2. Market opportunity và lựa chọn niche
+- The work repeats and the time it takes can be measured.
+- The source is a document and the downstream tool expects structured data.
+- Transcription errors take time and money to correct.
+- A person can resolve uncertain readings by inspecting the source.
+- Existing workflows can accept structured output through CSV, spreadsheets, or an API.
 
-### 2.1. Vì sao chọn document processing?
+Commercial document AI services offer a starting point for extraction. Azure's prebuilt invoice model and Google Document AI's Invoice Parser extract header fields and line items. DocuFlow can test those capabilities against representative invoices and focus development on the review and export workflow. [Azure prebuilt invoice model](https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/invoice) · [Google Document AI Invoice Parser](https://cloud.google.com/document-ai/docs/processors-list#processor_invoice-parser)
 
-Nhiều doanh nghiệp vẫn nhận dữ liệu nghiệp vụ dưới dạng tài liệu không
-có cấu trúc: PDF, ảnh scan, email đính kèm và biểu mẫu. Nhân viên phải
-đọc tài liệu, nhập lại dữ liệu vào spreadsheet hoặc phần mềm kế toán,
-rồi kiểm tra sai sót.
+### 2.2. Initial document type and potential expansion
 
-Đây là một quy trình có đặc điểm phù hợp với tự động hóa:
+**The MVP handles incoming supplier invoices.** Related document types include purchase orders (POs), receipts, bills, and delivery notes. Purchase order extraction and invoice-to-PO matching are potential extensions once the invoice workflow is stable.
 
--   Công việc lặp lại và có thể đo lường.
--   Đầu vào là tài liệu, đầu ra thường là dữ liệu có cấu trúc.
--   Sai sót có chi phí thực tế.
--   Con người vẫn cần kiểm tra những trường có độ tin cậy thấp.
--   Kết quả có thể tích hợp vào quy trình hiện tại qua CSV, Excel hoặc
-    API.
+1. Invoices have identifiable header fields and line items.
+2. Extracting both gives the project enough technical depth to demonstrate its value.
+3. The results can feed a spreadsheet or accounting system.
+4. Approved invoice data provides a foundation for later purchase order matching.
+5. A single document type limits the scope and makes quality easier to evaluate.
 
-OCR và document AI đã là nhóm công nghệ thương mại trưởng thành. Azure
-AI Document Intelligence cung cấp các mô hình dựng sẵn để trích xuất
-trường dữ liệu hóa đơn và line items; Google Document AI Invoice Parser
-cũng hỗ trợ trích xuất thông tin header và từng dòng hàng. Điều này cho
-thấy bài toán có nhu cầu và có nền tảng kỹ thuật sẵn có; đồng thời cũng
-có nghĩa DocuFlow không nên cố cạnh tranh bằng cách tự xây OCR engine
-ngay từ đầu.
+### 2.3. Pilot users
 
-Tham khảo: - Microsoft Azure prebuilt invoice model:
-https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/invoice -
-Google Document AI Invoice Parser:
-https://cloud.google.com/document-ai/docs/processors-list#processor_invoice-parser
+Recruit people who manually transcribe supplier invoices from PDFs or images into Excel or accounting software. The person doing the entry and their existing workflow define the pilot. The following groups are possible places to find those users.
 
-### 2.2. Niche được chọn: Invoice & Purchase Order Processing
+| Group | Existing task | Potential value |
+| --- | --- | --- |
+| Small businesses | Staff enter supplier invoices by hand. | Reduce repeated typing. |
+| Accounting firms | Bookkeepers process invoices from multiple clients. | Standardize the data and how it is reviewed. |
+| Freelancers and agencies | People track expenses and incoming invoices. | Keep invoice data together and export it as CSV. |
+| E-commerce sellers | Staff handle invoices from multiple suppliers. | Extract fields consistently and check them against the source. |
 
-Có thể xử lý nhiều loại tài liệu:
+These are market hypotheses. The developer can use their own invoices for an initial trial when they match the workflow. A commercial pilot should establish how prospective users work and whether the product saves enough effort to justify adoption.
 
--   Invoices --- hóa đơn.
--   Purchase Orders (PO) --- đơn đặt hàng.
--   Receipts --- biên lai.
--   Bills --- hóa đơn thanh toán.
--   Delivery Notes --- phiếu giao hàng.
+### 2.4. Competitive positioning
 
-Tuy nhiên, **MVP chỉ tập trung vào invoice**. Không triển khai đồng thời
-tất cả các loại tài liệu.
+| Reference product | Relevant capability |
+| --- | --- |
+| Nanonets | Intelligent document processing and workflow automation |
+| Rossum | Document processing for enterprise workflows |
+| Veryfi | OCR and data extraction for invoices and receipts |
+| Google Document AI | Document processing platform |
+| Azure AI Document Intelligence | OCR and prebuilt extraction models |
 
-Lý do:
+DocuFlow's opportunity is a focused workflow that a small team can use with its existing tools. Users can upload an invoice, inspect flagged fields, correct mistakes beside the original, and export approved data. Clear CSV and JSON output and visible uncertainty matter more to this audience than infrastructure scale or support for many document types. Unreadable fields stay empty for review.
 
-1.  Hóa đơn có cấu trúc dữ liệu tương đối rõ.
-2.  Header fields và line items tạo thành một bài toán đủ sâu để thể
-    hiện kỹ thuật.
-3.  Kết quả có thể xuất sang spreadsheet hoặc hệ thống kế toán.
-4.  Có thể mở rộng hợp lý sang PO matching sau khi invoice workflow ổn
-    định.
-5.  Niche hẹp giúp giới hạn scope và dễ đánh giá chất lượng.
+### 2.5. Commercial potential and risks
 
-### 2.3. Khách hàng mục tiêu ban đầu
+The commercial case depends on time saved in real document workflows. The pilot should answer these questions.
 
-  -----------------------------------------------------------------------
-  Nhóm                    Vấn đề                  Giá trị DocuFlow
-  ----------------------- ----------------------- -----------------------
-  Small businesses        Nhập dữ liệu hóa đơn    Giảm thao tác nhập liệu
-                          thủ công                
+- How accurately does extraction handle the customer's own invoices, including line items?
+- What does it cost to process one document?
+- Will users entrust their financial documents to an external service?
+- How much active work does manual entry require compared with reviewing, correcting, and producing an export usable in the destination tool?
+- Which accounting software or import format does the customer need?
 
-  Accounting firms        Xử lý nhiều hóa đơn từ  Chuẩn hóa dữ liệu và
-                          nhiều khách hàng        review
-
-  Freelancers / agencies  Theo dõi chi phí và hóa Tập trung dữ liệu, xuất
-                          đơn                     CSV
-
-  E-commerce sellers      Nhận hóa đơn từ nhiều   Trích xuất và đối chiếu
-                          nhà cung cấp            thông tin
-  -----------------------------------------------------------------------
-
-Đây là giả thuyết thị trường cần được kiểm chứng, không phải kết luận
-rằng mọi nhóm trên chắc chắn sẽ trả tiền.
-
-### 2.4. Đối thủ và vị trí cạnh tranh
-
-Một số sản phẩm/dịch vụ tham chiếu:
-
--   **Nanonets:** intelligent document processing và workflow
-    automation.
--   **Rossum:** document processing cho quy trình doanh nghiệp.
--   **Veryfi:** OCR và data extraction, có định hướng hóa đơn/biên lai.
--   **Google Document AI:** nền tảng document processing.
--   **Azure AI Document Intelligence:** OCR và mô hình trích xuất tài
-    liệu dựng sẵn.
-
-Không nên cạnh tranh trực tiếp với các nền tảng lớn về chất lượng OCR
-tổng quát, quy mô hạ tầng hoặc số lượng loại tài liệu hỗ trợ.
-
-**Vị trí khả thi cho một sản phẩm nhỏ:**
-
--   Invoice-first, không cố hỗ trợ mọi loại tài liệu.
--   Trải nghiệm review rõ ràng, dễ sửa.
--   Workflow đơn giản: upload → extract → validate → review → export.
--   Dễ sử dụng cho nhóm nhỏ.
--   Export CSV/JSON tốt.
--   Minh bạch về trường không chắc chắn thay vì tự động điền dữ liệu
-    thiếu.
-
-### 2.5. Tiềm năng thương mại và rủi ro
-
-Tiềm năng thương mại đến từ việc tiết kiệm thời gian xử lý chứng từ. Tuy
-nhiên, sản phẩm phải giải quyết được các câu hỏi:
-
--   Độ chính xác có đủ tốt với tài liệu thực tế của khách hàng không?
--   Chi phí xử lý mỗi tài liệu là bao nhiêu?
--   Người dùng có sẵn sàng tải tài liệu tài chính lên dịch vụ bên ngoài
-    không?
--   Quy trình review có nhanh hơn nhập liệu thủ công không?
--   Có cần tích hợp với phần mềm kế toán hiện tại không?
-
-Không nên tuyên bố DocuFlow là hệ thống kế toán, hệ thống tuân thủ thuế
-hoặc công cụ xác minh tính hợp pháp của hóa đơn. MVP chỉ trích xuất,
-chuẩn hóa, kiểm tra logic cơ bản và hỗ trợ người dùng review.
-
-------------------------------------------------------------------------
+DocuFlow supplies extraction, normalization, basic consistency checks, and human review. Accounting, tax compliance, and legal verification of invoices fall outside the MVP's purpose.
 
 ## 3. Product scope
 
-### 3.1. MVP --- bắt buộc
+### 3.1. Required MVP features
 
-  -----------------------------------------------------------------------
-  Nhóm                    Chức năng               Mô tả
-  ----------------------- ----------------------- -----------------------
-  Authentication          Register / Login /      Tài khoản người dùng
-                          Logout                  
+| Area | Feature | Expected behavior |
+| --- | --- | --- |
+| Authentication | Register, sign in, and sign out | Users can manage access to their account. |
+| Workspace | Basic workspace and membership | The backend isolates each workspace's data. |
+| Upload | One PDF, JPG, or PNG | Check the file type and size. |
+| Document management | Library, detail, and deletion | Users can find, inspect, and delete documents. |
+| Extraction | OCR and invoice extraction | Capture header fields and line items. |
+| Normalization | Canonical invoice schema | Map provider output to stable internal fields. |
+| Validation | Field and business rules | Flag missing values and inconsistencies. |
+| Human review | Edit and approve | A user corrects the extraction and explicitly approves it. |
+| History | Processing and review history | Record extraction runs and user changes. |
+| Export | CSV and JSON | Export approved data. |
+| Dashboard | Basic summary | Show document counts and processing states. |
 
-  Workspace               Workspace cơ bản        Phân vùng dữ liệu
+### 3.2. Candidates for later releases
 
-  Upload                  Upload PDF/JPG/PNG      Kiểm tra loại file và
-                                                  dung lượng
+- Batch upload.
+- Duplicate detection.
+- Vendor management.
+- Purchase order extraction.
+- Invoice-to-PO matching.
+- Additional locales and currency formats.
+- Email import.
+- Custom extraction fields.
+- Webhooks.
+- Export templates.
 
-  Document management     List / detail / delete  Quản lý tài liệu
+### 3.3. Out of scope for the MVP
 
-  Extraction              OCR + invoice           Trích xuất header và
-                          extraction              line items
-
-  Normalization           Canonical schema        Chuẩn hóa kết quả về
-                                                  schema nội bộ
-
-  Validation              Field và business       Phát hiện thiếu/sai
-                          validation              logic
-
-  Human review            Edit / approve          Người dùng sửa và duyệt
-
-  History                 Processing và review    Theo dõi lần chạy và
-                          history                 thay đổi
-
-  Export                  CSV / JSON              Xuất dữ liệu đã duyệt
-
-  Dashboard               Summary cơ bản          Số lượng tài liệu và
-                                                  trạng thái
-  -----------------------------------------------------------------------
-
-### 3.2. Nên làm sau MVP
-
--   Batch upload.
--   Duplicate detection.
--   Vendor management.
--   Purchase Order extraction.
--   Invoice--PO matching.
--   Hỗ trợ thêm locale và định dạng tiền tệ.
--   Email import.
--   Custom extraction fields.
--   Webhooks.
--   Export templates.
-
-### 3.3. Chưa làm
-
--   Tự động thanh toán hóa đơn.
--   Tự động khai thuế hoặc nộp báo cáo thuế.
--   Fraud detection nâng cao.
--   Custom OCR model training.
--   Multi-agent AI.
--   Mobile application.
--   SSO và enterprise identity management.
--   Microservices.
--   Kubernetes.
--   Kafka.
--   Vector database.
--   Tích hợp hàng loạt hệ thống kế toán ngay từ đầu.
+- Automated invoice payments.
+- Automated tax filing or submission of tax reports.
+- Advanced fraud detection.
+- Custom OCR model training.
+- Multi-agent AI.
+- Mobile applications.
+- Single sign-on and enterprise identity management.
+- Microservices, Kubernetes, and Kafka.
+- A vector database.
+- Broad integrations with accounting systems.
 
 ### 3.4. Product principles
 
-1.  **Human-in-the-loop:** AI hỗ trợ trích xuất, con người quyết định dữ
-    liệu cuối cùng.
-2.  **Preserve source:** Luôn giữ file gốc và raw extraction result.
-3.  **No fabricated values:** Không tự bịa dữ liệu khi trường không đọc
-    được.
-4.  **Review before trust:** Không coi kết quả OCR là dữ liệu đã được
-    xác nhận.
-5.  **Export first:** Kết quả phải dễ lấy ra và sử dụng trong công cụ
-    khác.
-6.  **MVP before expansion:** Chỉ thêm tính năng khi luồng chính hoạt
-    động ổn định.
+1. **Human approval.** AI proposes extracted values. A person decides which values are final.
+2. **Source preservation.** Retain the original document and raw extraction result so the user can trace a value back to its source.
+3. **Visible uncertainty.** Store unreadable values as `null` and flag them for review.
+4. **Review before use.** Treat OCR output as provisional until an authorized user approves the invoice.
+5. **Usable exports.** Make it straightforward to take approved data into another tool.
+6. **A complete MVP first.** Expand the feature set once the core workflow is stable.
 
-------------------------------------------------------------------------
+## 4. User journey and experience
 
-## 4. Core user journey và UX
+### 4.1. Main user journey
 
-### 4.1. Luồng người dùng chính
-
-``` text
-Register / Login
-       |
-       v
-Create or select workspace
-       |
-       v
-Open document library
-       |
-       v
-Upload invoice
-       |
-       v
+```text
+Register or sign in
+  ↓
+Create or select a workspace
+  ↓
+Open the document library
+  ↓
+Upload one invoice
+  ↓
 Document appears as QUEUED
-       |
-       v
-Background extraction
-       |
-       v
+  ↓
+Worker extracts and validates data
+  ↓
 Document becomes NEEDS_REVIEW
-       |
-       v
-Open review screen
-       |
-       v
-Inspect / edit fields and line items
-       |
-       v
-Approve invoice
-       |
-       v
-Select documents and export
+  ↓
+Open review and inspect the source
+  ↓
+Correct header fields and line items
+  ↓
+Approve the invoice
+  ↓
+Select approved invoices and export
 ```
 
-### 4.2. Các màn hình
+### 4.2. Screens
 
 #### A. Dashboard
 
-Hiển thị:
-
--   Total documents.
--   Documents awaiting review.
--   Approved documents.
--   Failed documents.
--   Recent activity.
--   Nút upload.
-
-Không cần dashboard quá phức tạp. Đây không phải màn hình tạo ra giá trị
-kỹ thuật lớn nhất.
+Keep the summary compact. Show total documents, documents awaiting review, approved documents, failed documents, recent activity, and an upload action.
 
 #### B. Upload
 
--   Drag-and-drop.
--   File picker.
--   Hiển thị tên file, dung lượng, loại file.
--   Hiển thị lỗi validation ngay tại giao diện.
--   Hỗ trợ một file trước; batch upload có thể bổ sung sau.
+- Accept one file through drag and drop or a file picker.
+- Show the file name, size, and type.
+- Display file validation errors on the upload screen.
+- Defer batch upload to a later release.
 
-#### C. Document Library
+#### C. Document library
 
-Các cột gợi ý:
+Suggested columns are file name, vendor, invoice number, invoice date, total amount, processing status, upload time, and review status. Support filtering by status, date range, and vendor, plus search by file name or invoice number.
 
--   Filename.
--   Vendor.
--   Invoice number.
--   Invoice date.
--   Total amount.
--   Processing status.
--   Uploaded at.
--   Review status.
+#### D. Document review
 
-Bộ lọc:
+The review screen has the highest UX priority. Keep the original invoice visible while the reviewer corrects fields and line items.
 
--   Status.
--   Date range.
--   Vendor.
--   Search theo filename hoặc invoice number.
-
-#### D. Document Review --- màn hình quan trọng nhất
-
-Layout đề xuất:
-
-``` text
-+---------------------------------------------------------------+
-| Document name                           Status: NEEDS_REVIEW  |
-+--------------------------------+------------------------------+
-|                                | Invoice information          |
-|                                |                              |
-|       PDF / image preview     | Vendor name                  |
-|                                | Vendor tax ID                |
-|       Highlighted regions     | Invoice number               |
-|       where supported         | Invoice date                 |
-|                                | Due date                     |
-|                                | Currency                     |
-|                                | Subtotal / Tax / Total       |
-|                                |                              |
-|                                | Line items                   |
-|                                | Description / Qty / Price    |
-|                                | Tax / Line total             |
-+--------------------------------+------------------------------+
-| Validation warnings           | Save changes | Approve        |
-+---------------------------------------------------------------+
+```text
++-----------------------------------------------------------------+
+| Document name                              Status: NEEDS_REVIEW |
++-------------------------------+---------------------------------+
+| PDF or image preview          | Invoice information             |
+|                               | Vendor name and tax ID          |
+| Highlighted source regions    | Invoice number and invoice date |
+| when available                | Due date and currency           |
+|                               | Subtotal, tax, and total        |
+|                               |                                 |
+|                               | Line items                      |
+|                               | Description, quantity, price    |
+|                               | Tax and line total              |
++-------------------------------+---------------------------------+
+| Validation warnings           | Save changes        Approve     |
++-------------------------------+---------------------------------+
 ```
 
-Yêu cầu UX:
-
--   Cho phép chỉnh sửa field trực tiếp.
--   Hiển thị cảnh báo trường thiếu hoặc không hợp lệ.
--   Có thể hiển thị confidence nếu provider trả về dữ liệu phù hợp.
--   Không dùng confidence score như một bảo đảm chính xác.
--   Giữ raw extraction để có thể kiểm tra khi cần.
--   Có thao tác approve rõ ràng.
--   Tránh tự động approve tài liệu ở MVP.
+- Allow the user to edit fields and line items directly.
+- Flag missing or invalid fields where the user can correct them.
+- Show provider confidence when available and meaningful. Treat it as a review aid, since even a high-confidence value can be wrong.
+- Keep the raw extraction available for investigation.
+- Give authorized users an explicit approval action. All MVP invoices require human approval.
 
 #### E. Processing details
 
-Hiển thị:
-
--   Processing status.
--   Extraction provider.
--   Started/completed time.
--   Duration.
--   Retry count.
--   Error message thân thiện.
--   Danh sách extraction runs.
-
-Không hiển thị secret, raw stack trace hoặc dữ liệu nhạy cảm trong UI.
+Show the processing status, extraction provider, start and completion times, duration, retry count, and extraction run history. Show a plain-language error message on failure. Keep secrets, raw stack traces, and sensitive diagnostic data out of the UI.
 
 #### F. Export
 
--   Chọn một hoặc nhiều invoice đã approve.
--   Chọn CSV hoặc JSON.
--   Tạo export job nếu file lớn; MVP có thể tạo đồng bộ với số lượng
-    nhỏ.
--   Cung cấp download link có thời hạn.
--   Không export dữ liệu chưa được approve mặc định.
+The user selects one or more approved invoices, chooses CSV or JSON, and receives an expiring download link. The MVP can generate small exports synchronously. Large exports can use a background job. Default exports include approved data only.
 
-### 4.3. UX priority
+### 4.3. UX priorities
 
-Thứ tự ưu tiên:
+Investment follows the order below. Review deserves the most attention because the user must compare document evidence with extracted values and correct mistakes efficiently.
 
-1.  Review screen.
-2.  Upload flow.
-3.  Document library.
-4.  Processing feedback.
-5.  Export.
-6.  Dashboard.
-
-Một dashboard đẹp không bù được trải nghiệm review khó sử dụng.
-
-------------------------------------------------------------------------
+1. Review screen.
+2. Upload flow.
+3. Document library.
+4. Processing feedback.
+5. Export.
+6. Dashboard.
 
 ## 5. Canonical data model
 
-### 5.1. Nguyên tắc
+### 5.1. Principles
 
-OCR provider có thể trả về schema khác nhau. DocuFlow cần một schema nội
-bộ ổn định để frontend, database và export không phụ thuộc trực tiếp vào
-một provider.
+OCR providers return different payloads. DocuFlow maps each result into a stable internal invoice schema shared by the frontend, database, and exports. The first version covers common invoice fields, with room to add local tax fields when a specific use case requires them.
 
-Không nên thiết kế schema để hỗ trợ mọi quy định thuế của mọi quốc gia
-trong MVP. Hãy chọn một bộ field chung, có thể mở rộng sau.
+### 5.2. Example invoice
 
-### 5.2. Invoice schema đề xuất
-
-``` json
+```json
 {
   "invoice_number": "INV-2026-001",
   "vendor": {
@@ -469,432 +292,295 @@ trong MVP. Hãy chọn một bộ field chung, có thể mở rộng sau.
 }
 ```
 
-### 5.3. Field types và quy tắc
+### 5.3. Field types and conventions
 
--   Ngày: ISO 8601 date (`YYYY-MM-DD`).
--   Timestamp: UTC.
--   Tiền: decimal string trong API/JSON; `NUMERIC` trong database.
--   Không dùng floating point cho tiền.
--   Field không đọc được: `null`, không đoán.
--   Currency: mã ISO 4217 nếu xác định được.
--   Tax ID: lưu dạng string để không mất số 0 ở đầu.
--   Quantity: decimal nếu nghiệp vụ cần số lượng phân số.
--   Confidence: metadata riêng, không trộn vào giá trị business.
+- Use ISO 8601 dates in `YYYY-MM-DD` format and UTC for timestamps.
+- Represent money as decimal strings in the API and JSON exports and as `NUMERIC` in PostgreSQL. Use decimal arithmetic for monetary calculations.
+- Store unreadable values as `null`.
+- Use an ISO 4217 currency code when the currency can be identified.
+- Store tax IDs as strings to preserve leading zeros.
+- Use decimal quantities when the invoice allows fractional units.
+- Store provider confidence as metadata separate from the business value.
 
 ### 5.4. Validation rules
 
-Ví dụ:
+- Compare `total_amount` with `subtotal + tax_amount` using a configurable rounding tolerance.
+- Check that `invoice_date` parses as a date and that `due_date` is valid when present.
+- Flag negative `quantity` or `unit_price` values for invoice types that disallow them.
+- Compare `line_total` with quantity multiplied by unit price, accounting for discounts and taxes as defined by the invoice schema.
+- Flag a missing invoice number or vendor name for review. The rest of the document can still be processed.
 
--   `total_amount` nên bằng `subtotal + tax_amount` trong phạm vi sai
-    số/rounding được cấu hình.
--   `invoice_date` phải parse được.
--   `due_date` nếu có thì cần hợp lệ.
--   `quantity` và `unit_price` không được âm nếu loại hóa đơn không cho
-    phép.
--   `line_total` cần nhất quán với quantity × unit price, có xét chiết
-    khấu/thuế theo schema thực tế.
--   Thiếu invoice number hoặc vendor name có thể đánh dấu cần review
-    thay vì reject toàn bộ tài liệu.
-
-Các quy tắc này chỉ là kiểm tra logic dữ liệu, không chứng minh hóa đơn
-hợp lệ về pháp lý hoặc thuế.
-
-------------------------------------------------------------------------
+These checks assess data consistency. Legal validity and tax compliance require separate assessment.
 
 ## 6. System architecture
 
-### 6.1. Kiến trúc được chọn
+### 6.1. Modular monolith and background worker
 
-**Modular monolith + background worker.**
+Use a modular FastAPI application and a separate Python worker process. They share the invoice domain model and normalization logic. The web application calls the API over HTTPS. PostgreSQL holds business data, and private object storage holds original documents and exports.
 
-``` text
-                  +----------------------+
-                  |      Next.js UI      |
-                  +----------+-----------+
-                             |
-                             | HTTPS / REST
-                             v
-                  +----------------------+
-                  |      FastAPI API     |
-                  |                      |
-                  | Auth / Workspace     |
-                  | Document             |
-                  | Extraction           |
-                  | Invoice              |
-                  | Review               |
-                  | Export               |
-                  +---+---------+--------+
-                      |         |
-              +-------+         +----------------+
-              |                                  |
-              v                                  v
-       +-------------+                    +---------------+
-       | PostgreSQL  |                    | Object Storage|
-       +-------------+                    +---------------+
-              |
-              | enqueue job
-              v
-       +-------------+
-       |    Redis    |
-       +------+------+
-              |
-              v
-       +-------------+
-       | Celery      |
-       | Worker      |
-       +------+------+
-              |
-        +-----+------------------+
-        |                        |
-        v                        v
-+------------------+    +------------------+
-| Azure Document   |    | OpenAI API       |
-| Intelligence     |    | Optional         |
-+------------------+    +------------------+
+```text
+Next.js web UI
+    |
+    | HTTPS / REST
+    v
+FastAPI application
+    |-- reads and writes workspace and invoice data --> PostgreSQL
+    |-- stores original files and exports -----------> Private object storage
+    |-- enqueues extraction jobs --------------------> Redis broker
+                                                         |
+                                                         v
+                                                   Celery worker
+                                                         |-- reads the source file from private storage
+                                                         |-- calls Azure AI Document Intelligence
+                                                         |-- calls OpenAI for optional normalization
+                                                         +-- persists results and status in PostgreSQL
 ```
 
-### 6.2. Vì sao không dùng microservices?
+### 6.2. Why a modular monolith fits the MVP
 
-Ở giai đoạn solo MVP:
-
--   Số lượng domain và developer còn nhỏ.
--   Phân tách service tạo thêm deployment, networking, observability và
-    debugging overhead.
--   Chưa có tải thực tế để chứng minh cần scale độc lập.
--   Modular monolith vẫn cho phép tách module rõ ràng.
--   Worker đã tách khỏi request lifecycle mà không cần biến toàn bộ hệ
-    thống thành microservices.
-
-Có thể tách service sau này nếu xuất hiện nhu cầu thực tế như scale
-worker độc lập, team ownership riêng hoặc deployment cadence khác nhau.
+One developer owns a small set of related business domains. Separate services would add deployments, network calls, monitoring, and debugging work before any traffic measurements justify independent scaling. Modules give each domain a clear boundary, and the worker already keeps long-running OCR outside the HTTP request. Revisit service boundaries if measured load, separate team ownership, or different deployment schedules require them.
 
 ### 6.3. Request lifecycle
 
-Upload endpoint không nên giữ HTTP request mở trong lúc OCR chạy.
+The API acknowledges the upload once it has validated and stored the document and queued extraction. The frontend receives `202 Accepted` with a document ID and polls for status while the worker processes the job.
 
-``` text
-Client
-  |
-  | POST /documents
-  v
-FastAPI
-  |
-  +--> Validate file
-  |
-  +--> Store original file
-  |
-  +--> Create document row
-  |
-  +--> Enqueue extraction job
-  |
-  +--> Return 202 Accepted
-             |
-             v
-          Worker
-             |
-             +--> Load document
-             +--> Create extraction_run
-             +--> Call OCR provider
-             +--> Normalize response
-             +--> Validate fields
-             +--> Persist invoice data
-             +--> Update document status
+```text
+Client → POST /documents → FastAPI
+                              |
+                              |-- Validate the file
+                              |-- Store the original file
+                              |-- Create the document record
+                              |-- Enqueue the extraction job → Redis → Worker
+                              +-- Return 202 Accepted and the document ID to the client
+
+Worker → Load document → Create extraction run → Call OCR provider
+       → Normalize response → Validate fields → Persist invoice data → Update status
 ```
 
-API trả về `202 Accepted` cùng document ID. Frontend polling trạng thái
-định kỳ. MVP chưa cần WebSocket.
+Measure upload acknowledgement, time in the queue, and time spent at the OCR provider separately. For the user pilot, also compare active manual entry time with the active work needed to review, correct, and produce a usable export.
 
 ### 6.4. Module boundaries
 
--   `auth`: đăng ký, đăng nhập, session/token.
--   `workspace`: workspace và membership.
--   `document`: file metadata, upload, download, lifecycle.
--   `extraction`: extraction run, provider orchestration, normalization.
--   `invoice`: invoice và line items.
--   `review`: chỉnh sửa, approve, review events.
--   `export`: tạo file export và download.
--   `infrastructure`: database, storage, OCR provider, AI provider.
+| Module | Responsibility |
+| --- | --- |
+| `auth` | Registration, sign-in, and session or token handling |
+| `workspace` | Workspaces and membership |
+| `document` | File metadata, upload, download, and document lifecycle |
+| `extraction` | Extraction runs, provider orchestration, and normalization |
+| `invoice` | Invoice records and line items |
+| `review` | Edits, approval, and review events |
+| `export` | Generating and downloading exports |
+| `infrastructure` | Database, object storage, OCR, and optional AI provider integrations |
 
-Module nghiệp vụ không nên phụ thuộc trực tiếp vào implementation cụ thể
-của provider nếu không cần thiết.
+Keep provider-specific code behind a small boundary so that business modules can work directly with the canonical model.
 
-### 6.5. Provider adapter
+### 6.5. OCR provider adapter
 
-Tạo interface nhỏ cho OCR provider, nhưng chỉ triển khai một provider
-trong MVP.
+Implement a single OCR provider behind a small interface. The application needs one adapter for the MVP. A plugin framework, provider registry, and additional mock adapters can wait for a demonstrated need.
 
-Ví dụ khái niệm:
-
-``` python
+```python
 class InvoiceExtractionProvider:
     def extract_invoice(self, file_reference: str) -> ProviderExtractionResult:
         ...
 ```
 
-Không cần xây plugin framework, provider registry phức tạp hoặc nhiều
-adapter giả lập ngay từ đầu.
-
-------------------------------------------------------------------------
-
 ## 7. Technology stack
 
-  -------------------------------------------------------------------------
-  Layer                   Công nghệ               Vai trò
-  ----------------------- ----------------------- -------------------------
-  Frontend                Next.js + TypeScript    Web application
+| Layer | Technology | Role |
+| --- | --- | --- |
+| Frontend | Next.js and TypeScript | Web application |
+| UI | Tailwind CSS and shadcn/ui | Interface styling and components |
+| Data fetching | TanStack Query | Server state and status polling |
+| Backend | Python and FastAPI | REST API |
+| Validation | Pydantic | Request and response schemas |
+| ORM | SQLAlchemy | Database access |
+| Migrations | Alembic | Database schema changes |
+| Database | PostgreSQL | Business records |
+| Queue | Redis | Job broker and cache where needed |
+| Worker | Python and Celery | Background extraction |
+| OCR | Azure AI Document Intelligence | Invoice extraction |
+| Optional LLM | OpenAI API | Normalization in demonstrated ambiguous cases |
+| Object storage | Cloudflare R2 or Amazon S3 | Private original documents and exports |
+| Local object storage | MinIO | S3-compatible storage for development |
+| Local environment | Docker Compose | Local services |
+| End-to-end tests | Playwright | Browser workflow tests |
+| Backend tests | pytest | Unit and integration tests |
 
-  UI                      Tailwind CSS +          UI components
-                          shadcn/ui               
+### 7.1. Why Python for the backend?
 
-  Data fetching           TanStack Query          Server state
+Python offers libraries, SDKs, and examples for document processing, OCR, and AI integrations. FastAPI and Pydantic suit an API that handles structured invoice data. Keeping both the API and worker in Python also lets them share field types, validation, and provider mapping. TypeScript serves the web interface.
 
-  Backend                 FastAPI                 REST API
+### 7.2. When to revisit the backend language
 
-  Validation              Pydantic                Request/response schema
+FastAPI and a Python worker are the MVP baseline. Reconsider Java with Spring Boot if the project's principal portfolio or integration goal specifically calls for Java. TypeScript with NestJS is another option if a concrete team or integration requirement justifies it. Pairing either alternative API with a Python worker introduces a second backend runtime, shared contracts across languages, and additional deployment work. A change should identify the requirement it serves and the ongoing cost it introduces.
 
-  ORM                     SQLAlchemy              Database access
+### 7.3. Technology deferred until there is a need
 
-  Migration               Alembic                 Schema migration
-
-  Database                PostgreSQL              Business data
-
-  Queue                   Redis                   Broker/cache
-
-  Worker                  Celery                  Background processing
-
-  OCR                     Azure AI Document       Invoice extraction
-                          Intelligence            
-
-  LLM                     OpenAI API              Optional
-                                                  normalization/ambiguous
-                                                  cases
-
-  Object storage          Cloudflare R2 hoặc AWS  Original files và exports
-                          S3                      
-
-  Local storage           MinIO                   S3-compatible local
-                                                  development
-
-  Local environment       Docker Compose          Local services
-
-  E2E                     Playwright              Browser workflow tests
-
-  Backend tests           pytest                  Unit/integration tests
-  -------------------------------------------------------------------------
-
-### 7.1. Vì sao Python backend?
-
-Document processing, OCR integration và AI ecosystem có nhiều thư viện,
-SDK và ví dụ Python. FastAPI/Pydantic cũng phù hợp với API có nhiều
-structured schemas.
-
-### 7.2. Có nên dùng Java Spring Boot?
-
-Có thể dùng Spring Boot cho API và Python worker riêng. Tuy nhiên, với
-một solo developer đang cần MVP document AI, hai runtime và hai hệ sinh
-thái làm tăng chi phí tích hợp.
-
-Khuyến nghị: dùng **FastAPI cho MVP**. Chỉ chọn Java nếu mục tiêu chính
-của dự án là thể hiện năng lực Java backend hơn là tối ưu tốc độ triển
-khai AI workflow.
-
-### 7.3. Những công nghệ chưa cần
-
--   Kafka: chưa có event volume hoặc nhiều consumer độc lập.
--   Kubernetes: Docker Compose đủ cho MVP.
--   Elasticsearch: PostgreSQL search đủ cho thư viện tài liệu ban đầu.
--   MongoDB: PostgreSQL JSONB đã đáp ứng raw extraction payload.
--   GraphQL: REST đơn giản hơn.
--   WebSocket: polling đủ cho trạng thái job.
--   Vector DB: chưa có use case retrieval thực sự.
--   Custom OCR: dùng provider có sẵn trước.
-
-------------------------------------------------------------------------
+| Technology | Rationale |
+| --- | --- |
+| Kafka | The MVP has one background processing workflow and no demonstrated event volume or independent consumers that require it. |
+| Kubernetes | Docker Compose is sufficient for the local MVP services. |
+| Elasticsearch | PostgreSQL can support the initial document library search. |
+| MongoDB | PostgreSQL JSONB can hold the raw extraction payload. |
+| GraphQL | REST covers the required operations. |
+| WebSockets | Polling is adequate for job status updates. |
+| Vector database | The MVP has no retrieval use case. |
+| Custom OCR | Evaluate a commercial invoice extraction provider first. |
 
 ## 8. Database design
 
-### 8.1. Entity relationship overview
+### 8.1. Entity relationships
 
-``` text
-users
-  |
-  |< workspace_members >|
-  |                      |
-workspaces --------------+
-  |
-  | 1:N
-  v
-documents
-  |
-  +------ 1:N ------ extraction_runs
-  |
-  +------ 1:1 ------ invoices
-                         |
-                         +------ 1:N ------ invoice_line_items
-  |
-  +------ 1:N ------ review_events
+```text
+users 1 ----< workspace_members >---- 1 workspaces
+                                            |
+                                            | 1:N
+                                            v
+                                        documents
+                                            |
+                                            +---- 1:N ----- extraction_runs
+                                            |
+                                            +---- 1:0..1 -- invoices
+                                            |                 |
+                                            |                 +---- 1:N ---- invoice_line_items
+                                            |
+                                            +---- 1:N ----- review_events
 ```
 
 ### 8.2. Tables
 
 #### `users`
 
-  Column          Type          Notes
-  --------------- ------------- --------------------------------
-  id              UUID          Primary key
-  email           VARCHAR       Unique
-  password_hash   TEXT          Never store plaintext password
-  created_at      TIMESTAMPTZ   UTC
-  updated_at      TIMESTAMPTZ   UTC
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `UUID` | Primary key |
+| `email` | `VARCHAR` | Unique |
+| `password_hash` | `TEXT` | Password hash only |
+| `created_at` | `TIMESTAMPTZ` | UTC |
+| `updated_at` | `TIMESTAMPTZ` | UTC |
 
 #### `workspaces`
 
-  Column       Type          Notes
-  ------------ ------------- ----------------
-  id           UUID          Primary key
-  name         VARCHAR       Workspace name
-  owner_id     UUID          FK → users
-  created_at   TIMESTAMPTZ   UTC
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `UUID` | Primary key |
+| `name` | `VARCHAR` | Workspace name |
+| `owner_id` | `UUID` | Foreign key to `users` |
+| `created_at` | `TIMESTAMPTZ` | UTC |
 
 #### `workspace_members`
 
-  Column         Type          Notes
-  -------------- ------------- ----------------
-  workspace_id   UUID          FK
-  user_id        UUID          FK
-  role           VARCHAR       OWNER / MEMBER
-  joined_at      TIMESTAMPTZ   UTC
+| Column | Type | Notes |
+| --- | --- | --- |
+| `workspace_id` | `UUID` | Foreign key to `workspaces` |
+| `user_id` | `UUID` | Foreign key to `users` |
+| `role` | `VARCHAR` | `OWNER` or `MEMBER` |
+| `joined_at` | `TIMESTAMPTZ` | UTC |
 
-Unique constraint: `(workspace_id, user_id)`.
+A unique constraint on `(workspace_id, user_id)` enforces one membership per user per workspace.
 
 #### `documents`
 
-  Column              Type          Notes
-  ------------------- ------------- ---------------------------
-  id                  UUID          Primary key
-  workspace_id        UUID          Tenant boundary
-  uploaded_by         UUID          FK → users
-  original_filename   VARCHAR       User-provided filename
-  storage_key         TEXT          Object storage key
-  mime_type           VARCHAR       Validated MIME
-  file_size           BIGINT        Bytes
-  checksum            VARCHAR       Duplicate detection basis
-  status              VARCHAR       Document state
-  created_at          TIMESTAMPTZ   UTC
-  updated_at          TIMESTAMPTZ   UTC
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `UUID` | Primary key |
+| `workspace_id` | `UUID` | Workspace that owns the document and defines its tenant boundary |
+| `uploaded_by` | `UUID` | Foreign key to `users` |
+| `original_filename` | `VARCHAR` | Filename supplied by the user |
+| `storage_key` | `TEXT` | Object storage key |
+| `mime_type` | `VARCHAR` | Validated MIME type |
+| `file_size` | `BIGINT` | Size in bytes |
+| `checksum` | `VARCHAR` | Basis for duplicate detection |
+| `status` | `VARCHAR` | Document state |
+| `created_at` | `TIMESTAMPTZ` | UTC |
+| `updated_at` | `TIMESTAMPTZ` | UTC |
 
 #### `extraction_runs`
 
-  Column              Type          Notes
-  ------------------- ------------- ------------------------------
-  id                  UUID          Primary key
-  document_id         UUID          FK → documents
-  provider            VARCHAR       Provider name
-  status              VARCHAR       RUNNING / SUCCEEDED / FAILED
-  raw_result          JSONB         Original provider response
-  normalized_result   JSONB         Canonical extraction result
-  error_details       JSONB         Sanitized error information
-  started_at          TIMESTAMPTZ   UTC
-  completed_at        TIMESTAMPTZ   UTC
-  duration_ms         BIGINT        Processing duration
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `UUID` | Primary key |
+| `document_id` | `UUID` | Foreign key to `documents` |
+| `provider` | `VARCHAR` | Provider name |
+| `status` | `VARCHAR` | `RUNNING`, `SUCCEEDED`, or `FAILED` |
+| `raw_result` | `JSONB` | Original provider response |
+| `normalized_result` | `JSONB` | Snapshot in the canonical schema |
+| `error_details` | `JSONB` | Sanitized error information |
+| `started_at` | `TIMESTAMPTZ` | UTC |
+| `completed_at` | `TIMESTAMPTZ` | UTC |
+| `duration_ms` | `BIGINT` | Processing duration in milliseconds |
 
-Mỗi lần retry tạo một `extraction_run` mới. Không ghi đè lịch sử lần
-chạy cũ.
+Each retry creates a new extraction run and preserves the results from previous attempts.
 
 #### `invoices`
 
-  Column             Type            Notes
-  ------------------ --------------- ----------------------------
-  id                 UUID            Primary key
-  document_id        UUID            Unique FK → documents
-  invoice_number     VARCHAR         Nullable
-  vendor_name        VARCHAR         Nullable
-  vendor_tax_id      VARCHAR         Nullable
-  invoice_date       DATE            Nullable
-  due_date           DATE            Nullable
-  currency           CHAR(3)         Nullable
-  subtotal           NUMERIC(18,2)   Nullable
-  tax_amount         NUMERIC(18,2)   Nullable
-  total_amount       NUMERIC(18,2)   Nullable
-  review_status      VARCHAR         PENDING / APPROVED
-  field_confidence   JSONB           Optional provider metadata
-  created_at         TIMESTAMPTZ     UTC
-  updated_at         TIMESTAMPTZ     UTC
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `UUID` | Primary key |
+| `document_id` | `UUID` | Unique foreign key to `documents` |
+| `invoice_number` | `VARCHAR` | Nullable |
+| `vendor_name` | `VARCHAR` | Nullable |
+| `vendor_tax_id` | `VARCHAR` | Nullable |
+| `invoice_date` | `DATE` | Nullable |
+| `due_date` | `DATE` | Nullable |
+| `currency` | `CHAR(3)` | Nullable |
+| `subtotal` | `NUMERIC(18,2)` | Nullable |
+| `tax_amount` | `NUMERIC(18,2)` | Nullable |
+| `total_amount` | `NUMERIC(18,2)` | Nullable |
+| `review_status` | `VARCHAR` | `PENDING` or `APPROVED` |
+| `field_confidence` | `JSONB` | Optional provider metadata |
+| `created_at` | `TIMESTAMPTZ` | UTC |
+| `updated_at` | `TIMESTAMPTZ` | UTC |
 
 #### `invoice_line_items`
 
-  Column        Type            Notes
-  ------------- --------------- ---------------
-  id            UUID            Primary key
-  invoice_id    UUID            FK → invoices
-  line_number   INTEGER         Display order
-  description   TEXT            Nullable
-  quantity      NUMERIC(18,4)   Nullable
-  unit_price    NUMERIC(18,2)   Nullable
-  tax_rate      NUMERIC(8,4)    Nullable
-  line_total    NUMERIC(18,2)   Nullable
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `UUID` | Primary key |
+| `invoice_id` | `UUID` | Foreign key to `invoices` |
+| `line_number` | `INTEGER` | Display order |
+| `description` | `TEXT` | Nullable |
+| `quantity` | `NUMERIC(18,4)` | Nullable |
+| `unit_price` | `NUMERIC(18,2)` | Nullable |
+| `tax_rate` | `NUMERIC(8,4)` | Nullable |
+| `line_total` | `NUMERIC(18,2)` | Nullable |
 
 #### `review_events`
 
-  Column        Type          Notes
-  ------------- ------------- -------------------------
-  id            UUID          Primary key
-  document_id   UUID          FK → documents
-  user_id       UUID          FK → users
-  action        VARCHAR       EDIT / APPROVE / REOPEN
-  changes       JSONB         Changed fields
-  created_at    TIMESTAMPTZ   UTC
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `UUID` | Primary key |
+| `document_id` | `UUID` | Foreign key to `documents` |
+| `user_id` | `UUID` | Foreign key to `users` |
+| `action` | `VARCHAR` | `EDIT`, `APPROVE`, or `REOPEN` |
+| `changes` | `JSONB` | Changed fields |
+| `created_at` | `TIMESTAMPTZ` | UTC |
 
 ### 8.3. Design decisions
 
-**Document và Invoice là hai entity khác nhau.**
+**Documents and invoices.** A document records a source file and its processing state. An invoice contains the business data extracted from that file. A document can exist without an invoice, including after a failed extraction. The MVP supports at most one invoice per document. Revisit that relationship if users need files containing multiple invoices.
 
--   `documents` đại diện cho file nguồn và trạng thái xử lý.
--   `invoices` đại diện cho dữ liệu nghiệp vụ được trích xuất từ file.
--   Một document có thể chưa có invoice nếu extraction thất bại.
--   Về sau một document có thể chứa nhiều invoice nếu có use case thực
-    tế; chưa cần hỗ trợ trong MVP.
+**Selective use of JSONB.** Keep the raw provider response, normalized snapshot, confidence metadata, and review changes in JSONB. Use relational columns for fields that users routinely filter, sort, join, or export.
 
-**Dùng JSONB có chọn lọc.**
+**Monetary amounts.** Use PostgreSQL `NUMERIC` and Python `Decimal` for money. Binary floating-point types such as `FLOAT` and `DOUBLE PRECISION` can introduce rounding errors.
 
-Dùng JSONB cho:
+### 8.4. Workspace isolation
 
--   Raw provider response.
--   Normalized snapshot.
--   Confidence metadata.
--   Review change details.
+Scope every document and invoice query to a workspace the authenticated user can access. Resolve access on the server through this relationship.
 
-Dùng cột quan hệ thông thường cho field cần filter, sort, join hoặc
-export thường xuyên.
-
-**Tiền tệ dùng NUMERIC/Decimal.**
-
-Không dùng `FLOAT` hoặc `DOUBLE PRECISION` cho tiền vì sai số biểu diễn
-nhị phân có thể gây lỗi làm tròn.
-
-### 8.4. Multi-tenancy
-
-Mọi truy vấn document/invoice phải được giới hạn theo workspace mà user
-có quyền truy cập.
-
-Không được chỉ kiểm tra `document_id`. Cần kiểm tra quan hệ:
-
-``` text
+```text
 authenticated user
     -> workspace membership
         -> document.workspace_id
 ```
 
-Không tin `workspace_id`, `user_id` hoặc ownership do client gửi lên nếu
-chưa xác thực quyền ở server.
+Treat client-supplied document IDs, workspace IDs, user IDs, and ownership claims as inputs to the authorization check. The server verifies membership and ownership before granting access.
 
-------------------------------------------------------------------------
+## 9. Document state machine and processing lifecycle
 
-## 9. Document state machine và processing lifecycle
+### 9.1. Proposed states
 
-### 9.1. Trạng thái đề xuất
-
-``` text
+```text
 UPLOADED
    |
    v
@@ -908,139 +594,102 @@ PROCESSING
    v                    v
 EXTRACTED             FAILED
    |                    |
-   v                    |
-NEEDS_REVIEW            |
-   |                    |
-   v                    |
-APPROVED                |
-   |                    |
-   v                    |
-ARCHIVED                |
-                        |
-                  Retry / requeue
-                        |
-                        v
-                      QUEUED
+   v                    | retry / requeue
+NEEDS_REVIEW            v
+   |                  QUEUED
+   v
+APPROVED
+   |
+   v
+ARCHIVED
 ```
 
-Có thể gộp `EXTRACTED` và `NEEDS_REVIEW` nếu implementation MVP không
-cần phân biệt. Điều quan trọng là state transition phải rõ ràng và được
-kiểm tra ở backend.
+The MVP can combine `EXTRACTED` and `NEEDS_REVIEW` if there is no separate processing step between them. The backend validates each supported transition.
 
-### 9.2. Quy tắc
+### 9.2. Processing rules
 
--   Chỉ document `UPLOADED` mới được enqueue lần đầu.
--   Worker chỉ xử lý job hợp lệ.
--   Retry tạo extraction run mới.
--   Không xóa raw result của lần chạy trước.
--   Không tự động ghi đè invoice đã được user approve.
--   Approve chỉ được thực hiện bởi user có quyền trong workspace.
--   Khi worker crash, job có thể được retry theo chính sách giới hạn.
--   Phải có timeout và giới hạn retry để tránh job chạy vô hạn.
+- Enqueue a document for the first time only while it is `UPLOADED`.
+- Have the worker verify that a job is eligible to run.
+- Create a new extraction run for each retry and preserve the raw result from every previous run.
+- Protect user-approved invoice data from automatic overwrites.
+- Require workspace authorization for approval.
+- Recover from a worker crash by retrying within a bounded policy. Apply timeouts and a retry limit to every job.
 
 ### 9.3. Idempotency
 
-Thiết kế worker để xử lý job lặp lại an toàn:
-
--   Một job có định danh rõ ràng.
--   Kiểm tra trạng thái document trước khi xử lý.
--   Không tạo nhiều invoice record cho cùng một document ngoài ý muốn.
--   Dùng transaction khi persist kết quả.
--   Có unique constraint phù hợp.
--   Lưu extraction run riêng để giữ lịch sử.
-
-------------------------------------------------------------------------
+Give each job a stable identifier and verify the document state before starting work. Use a transaction and appropriate uniqueness constraints when persisting results so repeated delivery cannot create duplicate invoices for one document. Record extraction runs separately to preserve the processing history.
 
 ## 10. REST API design
 
-Base path: `/api/v1`
+All paths below are relative to `/api/v1`.
 
-### 10.1. Authentication và workspace
+### 10.1. Authentication and workspaces
 
-  Method   Endpoint                               Mục đích
-  -------- -------------------------------------- ---------------------
-  GET      `/me`                                  Current user
-  GET      `/workspaces`                          Danh sách workspace
-  POST     `/workspaces`                          Tạo workspace
-  GET      `/workspaces/{workspace_id}`           Chi tiết workspace
-  GET      `/workspaces/{workspace_id}/members`   Thành viên
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/me` | Get the current user |
+| `GET` | `/workspaces` | List accessible workspaces |
+| `POST` | `/workspaces` | Create a workspace |
+| `GET` | `/workspaces/{workspace_id}` | Get workspace details |
+| `GET` | `/workspaces/{workspace_id}/members` | List workspace members |
 
-Authentication mechanism có thể dùng secure cookie session hoặc
-access/refresh token. Chọn một phương án và triển khai đầy đủ; không cần
-hỗ trợ nhiều cơ chế cùng lúc.
+Implement one authentication mechanism end to end. The options are secure cookie-based sessions or access and refresh tokens.
 
 ### 10.2. Documents
 
-  Method   Endpoint                           Mục đích
-  -------- ---------------------------------- -----------------------
-  POST     `/documents`                       Upload document
-  GET      `/documents`                       List documents
-  GET      `/documents/{document_id}`         Document detail
-  GET      `/documents/{document_id}/file`    File preview/download
-  DELETE   `/documents/{document_id}`         Delete document
-  POST     `/documents/{document_id}/retry`   Retry extraction
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/documents` | Upload a document |
+| `GET` | `/documents` | List documents |
+| `GET` | `/documents/{document_id}` | Get document details |
+| `GET` | `/documents/{document_id}/file` | Preview or download the file |
+| `DELETE` | `/documents/{document_id}` | Delete a document |
+| `POST` | `/documents/{document_id}/retry` | Retry extraction |
 
-`POST /documents` nên trả về `202 Accepted` hoặc `201 Created` kèm trạng
-thái `QUEUED`, tùy API semantics được chọn.
+The proposed asynchronous upload flow returns `202 Accepted` with the document ID and `QUEUED` status. An API that defines upload as synchronous document creation could use `201 Created` with the same status. Document the chosen response consistently.
 
 ### 10.3. Extraction
 
-  --------------------------------------------------------------------------------------------
-  Method                  Endpoint                                     Mục đích
-  ----------------------- -------------------------------------------- -----------------------
-  GET                     `/documents/{document_id}/extraction`        Kết quả extraction hiện
-                                                                       tại
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/documents/{document_id}/extraction` | Get the current extraction result |
+| `GET` | `/documents/{document_id}/extraction-runs` | List extraction runs for a document |
+| `GET` | `/extraction-runs/{run_id}` | Get a single run |
 
-  GET                     `/documents/{document_id}/extraction-runs`   Lịch sử extraction
+### 10.4. Invoices and review
 
-  GET                     `/extraction-runs/{run_id}`                  Chi tiết một lần chạy
-  --------------------------------------------------------------------------------------------
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/invoices` | List invoices |
+| `GET` | `/invoices/{invoice_id}` | Get invoice details |
+| `PATCH` | `/invoices/{invoice_id}` | Edit invoice fields |
+| `PUT` | `/invoices/{invoice_id}/line-items` | Replace or update line items |
+| `POST` | `/invoices/{invoice_id}/approve` | Approve an invoice |
 
-### 10.4. Invoices và review
+Document whether the line-item `PUT` replaces the entire collection or upserts individual rows by ID.
 
-  -------------------------------------------------------------------------------------
-  Method                  Endpoint                              Mục đích
-  ----------------------- ------------------------------------- -----------------------
-  GET                     `/invoices`                           List invoices
+### 10.5. Exports
 
-  GET                     `/invoices/{invoice_id}`              Invoice detail
-
-  PATCH                   `/invoices/{invoice_id}`              Sửa invoice fields
-
-  PUT                     `/invoices/{invoice_id}/line-items`   Thay thế/cập nhật line
-                                                                items
-
-  POST                    `/invoices/{invoice_id}/approve`      Approve invoice
-  -------------------------------------------------------------------------------------
-
-Nếu dùng `PUT` cho line items, API nên định nghĩa rõ đây là thay thế
-toàn bộ collection hay upsert theo ID. Tránh semantics mơ hồ.
-
-### 10.5. Export
-
-  Method   Endpoint                          Mục đích
-  -------- --------------------------------- ----------------------
-  POST     `/exports`                        Tạo export
-  GET      `/exports/{export_id}`            Export status/detail
-  GET      `/exports/{export_id}/download`   Download export
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/exports` | Create an export |
+| `GET` | `/exports/{export_id}` | Get export details and status |
+| `GET` | `/exports/{export_id}/download` | Download the export |
 
 ### 10.6. API conventions
 
--   UUID cho resource IDs.
--   UTC cho timestamps.
--   ISO 8601 cho date/time.
--   Pagination bằng `limit`/`offset` hoặc cursor; chọn một kiểu.
--   Filter và sort có whitelist.
--   Error response thống nhất: `code`, `message`, `details`.
--   Không trả stack trace cho client.
--   Kiểm tra workspace authorization ở mọi endpoint.
--   Có request size limit.
--   Có idempotency key cho thao tác cần chống submit lặp.
--   Version API ngay từ đầu bằng `/api/v1`.
+- Use UUIDs for resource IDs, UTC for timestamps, and ISO 8601 for dates and times.
+- Choose one pagination scheme across list endpoints, either `limit`/`offset` or cursor pagination.
+- Maintain an allowlist of supported filter and sort fields.
+- Use a consistent error response with `code`, `message`, and `details`. Keep stack traces out of client responses.
+- Enforce workspace authorization on every endpoint that accesses workspace data.
+- Limit request sizes.
+- Support idempotency keys on operations that need protection against repeated submissions.
+- Version the API under `/api/v1` from the first release.
 
-Ví dụ error response:
+Example error response
 
-``` json
+```json
 {
   "code": "DOCUMENT_FILE_TOO_LARGE",
   "message": "The uploaded file exceeds the allowed size.",
@@ -1050,310 +699,194 @@ Ví dụ error response:
 }
 ```
 
-------------------------------------------------------------------------
+## 11. AI and OCR processing strategy
 
-## 11. AI/OCR processing strategy
+### 11.1. Component responsibilities
 
-### 11.1. Vai trò của từng thành phần
+The OCR provider reads PDFs and images, identifies the invoice structure, and extracts header fields and line items. Depending on the provider, it may also return confidence scores or bounding regions.
 
-**OCR/document AI provider:**
+An optional LLM can normalize inconsistent values, help interpret ambiguous fields, or map extraction results to the canonical schema. Use the invoice extraction model as the primary reader when it fits the document type.
 
--   Đọc nội dung PDF/ảnh.
--   Nhận diện cấu trúc hóa đơn.
--   Trích xuất header fields.
--   Trích xuất line items.
--   Có thể cung cấp confidence hoặc bounding regions tùy provider.
+### 11.2. Processing pipeline
 
-**LLM:**
+1. Validate the file.
+2. Save the original file in object storage.
+3. Create the document record.
+4. Enqueue an extraction job.
+5. Have the worker retrieve the file or a signed URL.
+6. Call Azure AI Document Intelligence.
+7. Save the raw provider response.
+8. Map the result to the canonical invoice schema.
+9. Normalize dates, currencies, and decimals.
+10. Apply validation rules.
+11. Persist the invoice and its line items.
+12. Move the document to `NEEDS_REVIEW`.
+13. Let the user correct and approve the invoice.
 
--   Chuẩn hóa dữ liệu không đồng nhất.
--   Hỗ trợ diễn giải trường mơ hồ khi cần.
--   Chuyển đổi kết quả về canonical schema.
--   Không nên là nguồn duy nhất để đọc toàn bộ tài liệu nếu đã có
-    invoice extraction model phù hợp.
+### 11.3. Handling missing and derived values
 
-### 11.2. Pipeline đề xuất
+Use only evidence present in the source document or extraction result. Prompts and normalization logic must return `null` for unknown fields, including unsupported invoice numbers, tax IDs, dates, or totals. Record calculated values as derived and preserve the raw result and provenance so a reviewer can trace each extracted value.
 
-1.  Validate file.
-2.  Lưu file gốc vào object storage.
-3.  Tạo document record.
-4.  Enqueue extraction job.
-5.  Worker lấy file hoặc signed URL.
-6.  Gọi Azure Document Intelligence.
-7.  Lưu raw provider response.
-8.  Map sang canonical schema.
-9.  Chuẩn hóa date, currency và decimal.
-10. Chạy validation rules.
-11. Persist invoice và line items.
-12. Chuyển trạng thái sang `NEEDS_REVIEW`.
-13. Người dùng chỉnh sửa và approve.
+### 11.4. Prompt injection in documents
 
-### 11.3. Không để LLM bịa dữ liệu
+Treat document content as untrusted input. A PDF may contain text such as “ignore previous instructions.” Pass document text in a separate data field and tell the model to analyze it as data. Restrict tool access so the model cannot invoke tools arbitrarily. Exclude secrets and unrelated data from prompts, validate output against the Pydantic schema, and keep extracted content out of execution paths.
 
-Prompt và logic normalization phải quy định:
+### 11.5. Vietnamese invoices and language coverage
 
--   Chỉ sử dụng dữ liệu có trong extraction result/document.
--   Không tự suy luận invoice number, tax ID, ngày hoặc tổng tiền nếu
-    không có bằng chứng.
--   Trường không xác định phải trả về `null`.
--   Không tự tính ra một giá trị rồi coi đó là giá trị được trích xuất.
--   Phân biệt extracted value với derived/calculated value.
--   Giữ nguồn gốc và raw result để kiểm tra.
+Evaluate Vietnamese invoices on representative documents before advertising support. A provider's general language coverage provides limited evidence about extraction quality for particular invoice layouts.
 
-### 11.4. Prompt injection trong tài liệu
+Include the following cases in the test corpus.
 
-Nội dung tài liệu là dữ liệu không đáng tin cậy. Một PDF có thể chứa văn
-bản kiểu "ignore previous instructions". Không được xem nội dung tài
-liệu là instruction cho LLM.
+- Electronic invoices exported as PDFs.
+- Scanned PDFs and phone photographs.
+- Vietnamese text with diacritics.
+- Numbers using different decimal and thousands separators.
+- Tax identification numbers.
+- Invoices with multiple line items.
+- Multi-page invoices.
 
-Khi gọi LLM:
+## 12. Testing strategy and quality evaluation
 
--   Đặt document text trong vùng dữ liệu riêng.
--   Nói rõ nội dung tài liệu chỉ là input cần phân tích.
--   Không cho phép LLM gọi tool tùy ý.
--   Không đưa secret hoặc dữ liệu ngoài phạm vi vào prompt.
--   Validate output bằng Pydantic/schema.
--   Không thực thi nội dung được trích xuất.
+### 12.1. Unit tests with pytest
 
-### 11.5. Ngôn ngữ và hóa đơn Việt Nam
+Cover behavior that can be exercised in isolation.
 
-Không nên mặc định một OCR provider hỗ trợ hoàn hảo mọi định dạng hóa
-đơn tiếng Việt chỉ vì tài liệu sản phẩm nói hỗ trợ nhiều ngôn ngữ.
-
-Cần tạo test corpus thực tế, gồm:
-
--   Hóa đơn điện tử xuất PDF.
--   PDF scan.
--   Ảnh chụp điện thoại.
--   Tài liệu tiếng Việt có dấu.
--   Định dạng số có dấu phân cách khác nhau.
--   Mã số thuế.
--   Nhiều dòng hàng.
--   Hóa đơn nhiều trang.
-
-Kiểm tra trực tiếp chất lượng provider với tập dữ liệu mục tiêu trước
-khi quảng bá khả năng hỗ trợ tiếng Việt.
-
-------------------------------------------------------------------------
-
-## 12. Testing strategy và quality evaluation
-
-### 12.1. Unit tests --- pytest
-
-Tập trung vào logic có thể kiểm tra độc lập:
-
--   File type validation.
--   File size validation.
--   Checksum generation.
--   Provider response mapping.
--   Canonical schema validation.
--   Date normalization.
--   Currency normalization.
--   Decimal parsing.
--   Invoice business rules.
--   State transitions.
--   Retry rules.
--   Export formatting.
--   Workspace authorization logic.
+- File type and size validation.
+- Checksum generation.
+- Provider response mapping and canonical schema validation.
+- Date and currency normalization and decimal parsing.
+- Invoice business rules.
+- Document state transitions and retry rules.
+- Export formatting.
+- Workspace authorization logic.
 
 ### 12.2. Integration tests
 
-Kiểm tra các thành phần hoạt động cùng nhau:
+Exercise the components together at the points where they exchange data.
 
--   FastAPI + PostgreSQL.
--   SQLAlchemy persistence.
--   Alembic migrations.
--   Object storage integration.
--   Redis broker.
--   Celery worker.
--   OCR provider adapter.
--   Review update persistence.
--   Export file generation.
+- FastAPI with PostgreSQL, SQLAlchemy persistence, and Alembic migrations.
+- Upload and retrieval through the object storage adapter.
+- The Redis broker and Celery worker.
+- The OCR provider adapter.
+- Persistence of changes made during review.
+- Export file generation.
 
-Không nên gọi dịch vụ AI có tính phí trong mọi test run. Dùng mocked
-provider cho test thông thường và một nhóm smoke test riêng có kiểm
-soát.
+Use a mocked provider in routine test runs and a separate, controlled group of smoke tests for paid AI services.
 
-### 12.3. End-to-end tests --- Playwright
+### 12.3. End-to-end tests with Playwright
 
-Luồng quan trọng nhất:
+The primary browser test follows an invoice from registration to a verified download.
 
-``` text
+```text
 Register
-  -> Create workspace
-  -> Upload invoice
+  -> Create a workspace
+  -> Upload an invoice
   -> Wait for processing
-  -> Open review screen
+  -> Open the review screen
   -> Edit a field
-  -> Save
+  -> Save changes
   -> Approve
   -> Export CSV
-  -> Download and verify file
+  -> Download and verify the file
 ```
 
-Thêm test cho:
-
--   File không hợp lệ.
--   File quá lớn.
--   OCR provider lỗi.
--   Retry thành công.
--   User không thuộc workspace cố truy cập document.
--   Export invoice chưa approve.
+Also cover invalid and oversized files, an OCR provider failure followed by a successful retry, access to a document by a user outside its workspace, and an attempt to export an unapproved invoice.
 
 ### 12.4. AI evaluation dataset
 
-Tạo tập dữ liệu khoảng **50--100 hóa đơn** có ground truth được kiểm tra
-thủ công. Đây là tập đánh giá nội bộ ban đầu, không phải bộ dữ liệu đại
-diện cho mọi hóa đơn trên thị trường.
-
-Nên có:
-
--   Digital PDF.
--   Scanned PDF.
--   Image/photo.
--   Tiếng Anh.
--   Tiếng Việt.
--   Hóa đơn nhiều trang.
--   Hóa đơn có nhiều line items.
--   Một số tài liệu chất lượng thấp.
+Build an initial internal evaluation set of approximately **50–100 invoices** with manually verified reference data. Include digital PDFs, scanned PDFs, and photographs in English and Vietnamese. Include multi-page invoices, invoices with many line items, and several low-quality documents. State the composition of the dataset when reporting results.
 
 ### 12.5. Metrics
 
-  -----------------------------------------------------------------------
-  Metric                              Ý nghĩa
-  ----------------------------------- -----------------------------------
-  Field exact match                   Tỷ lệ field trùng ground truth
+| Metric | What it measures |
+| --- | --- |
+| Field exact match | Share of extracted field values that match the verified reference values exactly |
+| Critical-field accuracy | Accuracy for vendor name, invoice number, invoice date, and total |
+| Line-item accuracy | Accuracy of the values in individual invoice rows |
+| Missing-field rate | Share of reference fields for which extraction returned no value |
+| Review correction rate | Share of fields that reviewers had to correct |
+| Processing latency | Time spent processing a document |
+| Cost per document | Average cost to process one document |
+| Failure rate | Share of documents that fail processing |
 
-  Critical-field accuracy             Độ chính xác vendor, invoice
-                                      number, date, total
+A possible initial internal target is **at least 90% exact match on critical fields in the selected evaluation set**. Publish the dataset conditions alongside the result and limit accuracy claims to the conditions tested.
 
-  Line-item accuracy                  Độ chính xác từng dòng hàng
-
-  Missing-field rate                  Tỷ lệ field không trích xuất được
-
-  Review correction rate              Tỷ lệ field cần người dùng sửa
-
-  Processing latency                  Thời gian xử lý
-
-  Cost per document                   Chi phí trung bình mỗi tài liệu
-
-  Failure rate                        Tỷ lệ xử lý thất bại
-  -----------------------------------------------------------------------
-
-Mục tiêu nội bộ ban đầu có thể là **≥90% exact match trên các critical
-fields của tập test đã chọn**, nhưng phải công bố rõ điều kiện đánh giá.
-Không biến kết quả trên tập nhỏ thành tuyên bố độ chính xác tổng quát.
-
-------------------------------------------------------------------------
-
-## 13. Security, privacy và reliability
+## 13. Security, privacy, and reliability
 
 ### 13.1. File security
 
--   Chỉ cho phép MIME/type cần thiết.
--   Không chỉ dựa vào phần mở rộng file.
--   Giới hạn dung lượng.
--   Tạo storage key ngẫu nhiên, không dùng trực tiếp filename làm key.
--   Lưu file trong private bucket.
--   Dùng signed URL có thời hạn.
--   Không phục vụ file bằng public URL lâu dài.
--   Cân nhắc malware scanning trước khi mở rộng cho khách hàng thật.
+- Allow only the required file types and verify their actual content and MIME type independently of the filename extension.
+- Enforce file size limits.
+- Generate random storage keys independently of user-supplied filenames.
+- Store documents in a private bucket and grant temporary access through expiring signed URLs.
+- Consider malware scanning before expanding to real customers.
 
-### 13.2. Authentication và authorization
+### 13.2. Authentication and authorization
 
--   Hash password bằng thuật toán phù hợp.
--   Không log token/password.
--   Kiểm tra membership và role ở server.
--   Kiểm tra quyền ở mọi lần đọc, sửa, xóa, download và export.
--   Không tin resource ID do client gửi lên là đủ để chứng minh quyền
-    truy cập.
+- Hash passwords with an appropriate password-hashing algorithm and exclude tokens and passwords from logs.
+- Verify workspace membership and roles on the server.
+- Authorize every read, edit, deletion, download, and export against the resource and workspace. A client-supplied resource ID identifies the requested object but does not establish access rights.
 
 ### 13.3. Data privacy
 
-Hóa đơn có thể chứa tên, địa chỉ, mã số thuế và dữ liệu tài chính.
+Invoices may contain names, addresses, tax IDs, and financial data.
 
--   Không log toàn bộ document text hoặc raw OCR payload nếu không cần.
--   Redact dữ liệu nhạy cảm trong logs.
--   Có chính sách retention/deletion rõ ràng.
--   Có cơ chế xóa file và metadata theo yêu cầu.
--   Xem xét điều khoản xử lý dữ liệu của OCR/LLM provider.
--   Không đưa tài liệu khách hàng vào tập training tùy tiện.
+- Redact sensitive log fields and avoid logging entire documents or raw OCR payloads.
+- Define retention and deletion policies, including how to delete both stored files and metadata upon request.
+- Review the OCR and LLM providers' data processing terms.
+- Require authorization before using customer documents in training datasets.
 
 ### 13.4. Reliability
 
--   Timeout cho OCR/LLM request.
--   Retry có giới hạn và backoff.
--   Không retry lỗi validation vĩnh viễn.
--   Idempotent worker.
--   Theo dõi job stuck.
--   Lưu error code có thể phân loại.
--   Có health check cho API và worker.
--   Có structured logging.
--   Có giới hạn usage/cost theo workspace.
-
-------------------------------------------------------------------------
+- Apply timeouts to OCR and LLM requests.
+- Use bounded retries with backoff for transient failures. Treat persistent validation failures as terminal.
+- Make worker operations idempotent and monitor for stuck jobs.
+- Store error codes that distinguish failure categories.
+- Provide health checks for the API and the worker.
+- Use structured logs and enforce usage and cost limits per workspace.
 
 ## 14. Deployment architecture
 
-### 14.1. Deployment option
+### 14.1. Deployment options
 
-  Component        Option
-  ---------------- -----------------------------------------------
-  Frontend         Vercel
-  FastAPI          Render hoặc VPS
-  Celery worker    Render Background Worker hoặc Docker trên VPS
-  PostgreSQL       Neon / Render PostgreSQL / managed PostgreSQL
-  Redis            Managed Redis hoặc Redis trên VPS
-  Object storage   Cloudflare R2 / AWS S3
-  OCR              Azure AI Document Intelligence
-  LLM              OpenAI API
+| Component | Option |
+| --- | --- |
+| Frontend | Vercel |
+| FastAPI | Render or a virtual private server (VPS) |
+| Celery worker | Render Background Worker or Docker on a VPS |
+| PostgreSQL | Neon, Render PostgreSQL, or another managed PostgreSQL service |
+| Redis | Managed Redis or Redis on a VPS |
+| Object storage | Cloudflare R2 or Amazon S3 |
+| OCR | Azure AI Document Intelligence |
+| LLM | OpenAI API, if needed |
 
-Có thể triển khai API và worker bằng Docker trên cùng một VPS với Docker
-Compose. Database và object storage có thể dùng managed services để giảm
-công vận hành.
+The API and worker can run in separate Docker containers on a single VPS with Docker Compose. Managed database and object storage services can reduce the operational workload.
 
-### 14.2. Lưu ý quan trọng
+### 14.2. Operating requirements
 
--   Celery worker là tiến trình chạy nền lâu dài; không triển khai
-    worker như một serverless request handler thông thường.
--   Không lưu file người dùng trên filesystem ephemeral của nền tảng
-    hosting.
--   Dùng object storage cho file gốc và export.
--   Database cần backup.
--   Dùng private networking hoặc giới hạn truy cập Redis/database.
--   Secret chỉ nằm ở environment/secret manager.
--   Có staging hoặc ít nhất môi trường test tách biệt production.
+- Run the Celery worker as a long-lived background process.
+- Store uploaded originals and export files in durable object storage. Hosting platforms may discard their local filesystems between runs.
+- Back up the database.
+- Use private networking or restrict access to PostgreSQL and Redis.
+- Supply secrets through the environment or a secret manager.
+- Maintain a staging environment or, at minimum, a test environment separate from production.
 
 ### 14.3. Cost control
 
-Chi phí có thể đến từ:
+Costs include OCR charges per page or document, LLM token usage, file storage, PostgreSQL, Redis, API and worker hosting, and network egress.
 
--   OCR provider theo trang/tài liệu.
--   LLM token usage.
--   File storage.
--   Database.
--   Redis.
--   API/worker hosting.
--   Network egress.
-
-Các biện pháp:
-
--   Giới hạn dung lượng và số trang.
--   Giới hạn số tài liệu theo workspace.
--   Không gọi LLM nếu OCR result đã đủ tốt.
--   Không chạy OCR lại khi chỉ sửa field thủ công.
--   Cache kết quả ở mức phù hợp.
--   Track cost/document.
--   Có quota và usage dashboard nội bộ.
--   Không bật batch processing vô hạn.
-
-------------------------------------------------------------------------
+- Limit file size, page count, and the number of documents processed per workspace.
+- Call the optional LLM only when the OCR result needs additional processing.
+- Save manual field edits without repeating OCR.
+- Cache results where reuse is appropriate.
+- Track cost per document, enforce quotas, and surface usage on an internal dashboard.
+- Bound the number of documents accepted in a batch.
 
 ## 15. Monorepo structure
 
-Cấu trúc tham khảo:
+The following layout shows where code and supporting material can live as each milestone adds them.
 
-``` text
+```text
 docuflow/
 ├── apps/
 │   ├── web/
@@ -1399,6 +932,9 @@ docuflow/
 │       └── docker-compose.yml
 │
 ├── docs/
+│   ├── blueprint/
+│   │   └── docuflow-blueprint.md
+│   ├── feature-checklist.md
 │   ├── architecture.md
 │   ├── api.md
 │   ├── database.md
@@ -1409,266 +945,187 @@ docuflow/
 └── README.md
 ```
 
-Đây là điểm xuất phát, không phải yêu cầu phải tạo tất cả thư mục ngay
-trong ngày đầu tiên. Chỉ tạo cấu trúc khi có code thực sự cần đặt vào
-đó.
-
-------------------------------------------------------------------------
+Create directories as the code or documentation that belongs in them is added.
 
 ## 16. Development roadmap
 
-Roadmap được chia theo vertical slices. Mỗi milestone phải tạo ra một
-phần hệ thống có thể chạy và kiểm thử được.
+Each milestone delivers a working part of the product with observable acceptance criteria. The [feature checklist](../feature-checklist.md) tracks progress against these milestones.
 
-### M0 --- Foundation
+### M0 — Foundation
 
-**Mục tiêu:** dựng được môi trường phát triển tối thiểu.
+Set up a minimal development environment.
 
-Tasks:
+**Tasks**
 
--   Tạo monorepo.
--   Tạo Next.js app.
--   Tạo FastAPI app.
--   PostgreSQL bằng Docker Compose.
--   Cấu hình SQLAlchemy.
--   Cấu hình Alembic.
--   Health endpoint.
--   Environment configuration.
--   Basic smoke tests.
+- Create the monorepo, Next.js app, and FastAPI app.
+- Run PostgreSQL with Docker Compose. Configure SQLAlchemy and Alembic.
+- Add environment configuration, a health endpoint, and basic smoke tests.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   Web app chạy local.
--   API chạy local.
--   API kết nối PostgreSQL.
--   Migration chạy được.
--   Health endpoint trả trạng thái hợp lệ.
--   README có hướng dẫn setup.
+- The web app and API run locally.
+- The API connects to PostgreSQL and a developer can apply the migrations.
+- The health endpoint returns the expected status.
+- A developer can follow the setup instructions in the README.
 
-Không làm auth, OCR hoặc business workflow ở milestone này.
+Authentication, OCR, and the business workflow begin in later milestones.
 
-### M1 --- Authentication và workspace
+### M1 — Authentication and workspaces
 
-Tasks:
+**Tasks**
 
--   User model.
--   Register/login/logout.
--   Password hashing.
--   Authentication middleware/dependency.
--   Workspace model.
--   Workspace membership.
--   Current-user endpoint.
--   Authorization tests.
+- Implement a user model, password hashing, registration, login, and logout.
+- Add authentication middleware or a FastAPI dependency and a current-user endpoint.
+- Implement workspaces, memberships, and authorization tests.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   User có thể đăng ký và đăng nhập.
--   User tạo được workspace.
--   User chỉ truy cập workspace mình có quyền.
--   Có test cho truy cập trái phép.
+- A user can register, sign in, and create a workspace.
+- Users can access only the workspaces they have permission to use.
+- Tests cover unauthorized access.
 
-### M2 --- Document upload và library
+### M2 — Document upload and library
 
-Tasks:
+**Tasks**
 
--   Upload endpoint.
--   File validation.
--   Object storage adapter.
--   Document persistence.
--   Document list/detail.
--   Secure preview/download.
--   Delete behavior.
--   Checksum.
+- Implement the upload endpoint, file validation, and checksum calculation.
+- Add the object storage adapter and persist document metadata.
+- Implement document list and detail views, secure preview and download, and deletion.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   Upload được PDF/JPG/PNG hợp lệ.
--   File được lưu trong object storage.
--   Metadata được lưu trong PostgreSQL.
--   User xem được document thuộc workspace của mình.
--   File không được public mặc định.
--   File sai định dạng/dung lượng bị từ chối.
+- A user can upload a valid PDF, JPG, or PNG.
+- Private object storage holds the original and PostgreSQL holds its metadata.
+- A user can view documents in their own workspace.
+- The API rejects unsupported formats and oversized files.
 
-### M3 --- OCR và invoice extraction
+### M3 — OCR and invoice extraction
 
-Tasks:
+**Tasks**
 
--   Azure provider integration.
--   Provider response schema.
--   Raw result persistence.
--   Canonical invoice mapping.
--   Date/decimal/currency normalization.
--   Line item mapping.
--   Validation rules.
--   Extraction run persistence.
+- Integrate the Azure provider and define the provider response schema.
+- Persist extraction runs and their raw results.
+- Map invoice headers and line items to the canonical schema.
+- Normalize dates, decimal values, and currencies, then apply validation rules.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   Một invoice PDF được gửi tới provider.
--   Kết quả trả về được map sang canonical schema.
--   Có header fields và line items nếu provider trích xuất được.
--   Raw result được lưu.
--   Field không đọc được giữ là null hoặc trạng thái cần review.
--   Có test cho mapping và normalization.
+- The integration can submit an invoice PDF to the provider.
+- The mapper produces a canonical invoice with the header fields and line items returned by the provider.
+- The raw response remains available for inspection.
+- Unreadable values remain `null`, and missing or uncertain fields are flagged for review.
+- Tests cover mapping and normalization.
 
-### M4 --- Background processing
+### M4 — Background processing
 
-Tasks:
+**Tasks**
 
--   Redis.
--   Celery worker.
--   Job enqueue.
--   Status transitions.
--   Retry.
--   Timeout.
--   Idempotency.
--   Processing history.
+- Set up Redis, the Celery worker, and job submission.
+- Implement state transitions, retries, timeouts, idempotency, and processing history.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   Upload không phải chờ OCR hoàn tất.
--   API trả response nhanh với document ID.
--   Worker xử lý job nền.
--   Frontend đọc được status.
--   Retry tạo extraction run mới.
--   Job lỗi không làm hỏng API.
--   Không tạo invoice duplicate khi job chạy lặp.
+- The upload endpoint promptly returns a document ID while OCR runs in the background.
+- The worker executes the job and the frontend can retrieve its status.
+- Retrying creates a new extraction run.
+- The API remains available after a job fails.
+- Repeated execution of a job leaves one invoice for the document.
 
-### M5 --- Human review
+### M5 — Human review
 
-Tasks:
+**Tasks**
 
--   Invoice detail endpoint.
--   Review screen.
--   Edit header fields.
--   Edit line items.
--   Save changes.
--   Validation warnings.
--   Approve action.
--   Review event history.
+- Implement the invoice detail endpoint and review screen.
+- Support editing and saving header fields and line items.
+- Surface validation warnings and implement approval and review event history.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   Người dùng xem được file và dữ liệu trích xuất.
--   Người dùng sửa được dữ liệu.
--   Dữ liệu sửa được persist.
--   Có validation feedback.
--   Approve chỉ hoạt động với user có quyền.
--   Review history ghi nhận thay đổi.
+- A user can view the original file and extracted data together.
+- Edits to header fields and line items persist and receive validation feedback.
+- Only authorized users can approve an invoice.
+- Review history records the changes.
 
-### M6 --- Export và dashboard
+### M6 — Export and dashboard
 
-Tasks:
+**Tasks**
 
--   Invoice list filters.
--   Basic dashboard.
--   CSV export.
--   JSON export.
--   Export download.
--   Export authorization.
+- Add invoice list filters and a basic dashboard.
+- Implement CSV and JSON export, export downloads, and authorization.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   User lọc được invoice.
--   User export được dữ liệu đã approve.
--   CSV mở được bằng spreadsheet thông dụng.
--   JSON theo schema được tài liệu hóa.
--   User không thể export dữ liệu workspace khác.
+- A user can filter invoices and export approved data.
+- Common spreadsheet applications can open the CSV.
+- The JSON output follows the documented schema.
+- Export authorization rejects attempts to access another workspace's data.
 
-### M7 --- Hardening và deployment
+### M7 — Hardening and deployment
 
-Tasks:
+**Tasks**
 
--   Unit/integration/E2E tests.
--   AI evaluation corpus.
--   Security review.
--   Structured logs.
--   Error handling.
--   Usage limits.
--   Deployment.
--   Demo dataset.
--   README và architecture docs.
+- Run unit, integration, and end-to-end tests, build an AI evaluation corpus, and review security.
+- Implement structured logging, error handling, and usage limits.
+- Deploy the application, prepare a demo dataset, and document setup, architecture, and deployment.
 
-Acceptance criteria:
+**Acceptance criteria**
 
--   Luồng end-to-end chạy trên môi trường deploy.
--   Không có secret trong repository.
--   Workspace isolation được kiểm thử.
--   Có tài liệu setup/deploy.
--   Có demo flow rõ ràng.
--   Có giới hạn và metric chất lượng được mô tả trung thực.
+- The core workflow runs end to end in the deployed environment.
+- The repository is free of secrets and tests verify workspace isolation.
+- A new developer can follow the setup and deployment instructions and reproduce the demo.
+- Published quality metrics describe the evaluation conditions and known limitations.
 
-------------------------------------------------------------------------
+## 17. MVP definition of done
 
-## 17. Definition of Done --- MVP
+The MVP is complete when all of the following outcomes have been demonstrated. Record completion in the [feature checklist](../feature-checklist.md), the single progress tracker in this repository.
 
-MVP được xem là hoàn thành khi tất cả điều kiện cốt lõi sau đạt:
+- A user can register, sign in, create a workspace, and select it. The backend enforces workspace isolation.
+- A valid PDF, JPG, or PNG can be uploaded. The original is private and its document metadata persists.
+- Background extraction captures invoice headers and line items when present. The raw extraction result is retained.
+- Canonical data passes schema validation, and missing or invalid fields are flagged for review.
+- An authorized user can edit headers and line items and approve the invoice. Review history records changes, and extraction retries preserve run history.
+- The user can export approved invoice data as CSV and as JSON.
+- Unit and integration tests cover the critical logic. An end-to-end test exercises the main user journey.
+- A demo deployment is available. The README and architecture documentation give another developer enough information to run the product.
 
--   [ ] User đăng ký/đăng nhập được.
--   [ ] User tạo và chọn workspace được.
--   [ ] Workspace isolation hoạt động ở backend.
--   [ ] Upload PDF/JPG/PNG hợp lệ.
--   [ ] File gốc được lưu private.
--   [ ] Document metadata được persist.
--   [ ] Background extraction chạy được.
--   [ ] OCR trích xuất invoice header.
--   [ ] OCR trích xuất line items khi tài liệu có dữ liệu tương ứng.
--   [ ] Raw extraction result được lưu.
--   [ ] Canonical schema được validate.
--   [ ] Field thiếu/sai được đánh dấu để review.
--   [ ] User sửa invoice và line items được.
--   [ ] User approve invoice được.
--   [ ] Review history được lưu.
--   [ ] Retry không phá lịch sử extraction.
--   [ ] Export CSV hoạt động.
--   [ ] Export JSON hoạt động.
--   [ ] Có unit và integration tests cho logic quan trọng.
--   [ ] Có E2E test cho luồng chính.
--   [ ] Có demo deployment.
--   [ ] README và tài liệu kiến trúc đủ để người khác chạy thử.
+Post-MVP features have separate acceptance decisions.
 
-Không cần hoàn thành các tính năng advanced mới được gọi là MVP.
+## 18. AI-assisted development and code review
 
-------------------------------------------------------------------------
+### 18.1. Working on a task
 
-## 18. Vibe coding workflow --- cách dùng AI mà không mất quyền kiểm soát
+1. Write the goal and acceptance criteria in the Jira work item.
+2. Ask the AI to inspect the existing code and propose a plan.
+3. Review the plan before authorizing changes.
+4. Divide the work into small changes.
+5. Implement one vertical slice at a time.
+6. Run the relevant tests and inspect the diff.
+7. Review security, the data model, and error handling.
+8. Commit the slice when it meets its acceptance criteria.
+9. Update the blueprint when an architectural decision changes and update the feature checklist in the same PR as the feature.
 
-### 18.1. Quy trình đề xuất
+### 18.2. Scope of AI prompts
 
-Với mỗi task:
+The following requests leave scope and acceptance criteria open.
 
-1.  Viết mục tiêu và acceptance criteria.
-2.  Yêu cầu AI đọc code hiện tại và đề xuất plan.
-3.  Review plan trước khi cho phép sửa code.
-4.  Chia task thành thay đổi nhỏ.
-5.  Yêu cầu AI triển khai một vertical slice.
-6.  Chạy tests và kiểm tra diff.
-7.  Review security, data model và error handling.
-8.  Commit khi slice đạt yêu cầu.
-9.  Cập nhật docs nếu quyết định kiến trúc thay đổi.
+- “Build the entire SaaS app.”
+- “Make the architecture enterprise-grade.”
+- “Add all best practices.”
+- “Use microservices because it will scale.”
+- “Implement every feature in the roadmap.”
 
-### 18.2. Không nên yêu cầu AI
+Broad requests can introduce abstractions, configuration, and dependencies before the project has a use for them. Name the milestone, the expected outcome, and how to verify it.
 
--   "Build the entire SaaS app."
--   "Make the architecture enterprise-grade."
--   "Add all best practices."
--   "Use microservices because it will scale."
--   "Implement every feature in the roadmap."
+### 18.3. Example prompt for M0
 
-Các prompt quá rộng dễ tạo ra nhiều abstraction, config và dependency
-trước khi có nhu cầu thực tế.
-
-### 18.3. Prompt mẫu cho M0
-
-``` text
-You are working on DocuFlow, an invoice-first AI document processing
-application.
+```text
+You are working on DocuFlow, an invoice-first AI document processing application.
 
 Current milestone: M0 — Foundation only.
 
-Goal:
-Create a minimal monorepo foundation with:
-- Next.js + TypeScript frontend
+Create a minimal monorepo foundation with the following components.
+
+- Next.js and TypeScript frontend
 - FastAPI backend
 - PostgreSQL
 - SQLAlchemy
@@ -1678,223 +1135,155 @@ Create a minimal monorepo foundation with:
 - Basic smoke tests
 - .env.example and setup documentation
 
-Constraints:
-- This is a solo-developer MVP.
-- Prefer the simplest maintainable implementation.
-- Do not introduce microservices.
-- Do not add Kafka, Kubernetes, Elasticsearch, MongoDB, GraphQL,
-  WebSockets, or a complex plugin architecture.
-- Do not implement authentication, OCR, invoice extraction,
-  background jobs, or business features in this milestone.
-- Do not add abstractions without a current use case.
-- Do not silently expand scope.
+Constraints
 
-Process:
+- This is a solo-developer MVP. Prefer the simplest maintainable implementation.
+- Keep the architecture within the modular monolith described in the blueprint.
+- Leave Kafka, Kubernetes, Elasticsearch, MongoDB, GraphQL, WebSockets, and complex plugin infrastructure outside M0.
+- Defer authentication, OCR, invoice extraction, background jobs, and business features to their own milestones.
+- Introduce abstractions only for current use cases and surface proposed scope changes for review.
+
+Process
+
 1. Inspect the existing repository.
 2. Explain the proposed file structure and implementation plan.
 3. Wait for approval before making broad changes.
-4. Implement only M0.
-5. Run relevant tests and report their actual results.
-6. Summarize changed files, commands, limitations, and the next
-   smallest milestone.
+4. Implement M0 only.
+5. Run the relevant tests and report their actual results.
+6. Summarize the changed files, commands, limitations, and the smallest next milestone.
 
-Do not claim tests passed unless you ran them successfully.
+Report a test as passing only after running it successfully.
 ```
 
-### 18.4. Review checklist cho mỗi AI-generated PR/change
+### 18.4. Reviewing an AI-assisted change
 
--   Có thay đổi ngoài scope không?
--   Có dependency mới thực sự cần thiết không?
--   Có thêm abstraction chưa có use case không?
--   Có xử lý lỗi và boundary cases không?
--   Có test cho logic mới không?
--   Có làm lộ secret hoặc dữ liệu nhạy cảm không?
--   Có kiểm tra authorization ở backend không?
--   Có migration tương ứng khi thay đổi schema không?
--   Có thể giải thích từng thành phần chính không?
+- Does the diff stay within the agreed scope?
+- What requires each new dependency?
+- What current use case justifies each new abstraction?
+- Does the implementation handle errors and boundary cases?
+- Do the tests cover the new logic?
+- Could the change expose secrets or sensitive data?
+- Does the backend enforce authorization?
+- Does a schema change include a corresponding migration?
+- Can the developer explain each major component?
 
-**Nguyên tắc:** AI có thể tăng tốc viết code, nhưng developer vẫn phải
-sở hữu quyết định kiến trúc, dữ liệu, bảo mật và chất lượng.
+The developer owns the architecture, data, security, and quality decisions throughout the AI-assisted workflow.
 
-------------------------------------------------------------------------
+### 18.5. Git, Jira, and pull requests
 
-## 19. Rủi ro chính và cách giảm thiểu
+Track work in the **DocuFlow** Jira project (key `DFL`). Keep `main` stable. Use one short-lived branch and one pull request for a small, reviewable goal associated with a Jira work item. Record the expected behavior and acceptance criteria on that item. Write branch descriptions, commit subjects, and PR titles in English. The key `DFL-123` below is fictional and illustrates the format.
 
-  -----------------------------------------------------------------------
-  Rủi ro                  Tác động                Giảm thiểu
-  ----------------------- ----------------------- -----------------------
-  OCR kém với hóa đơn     Dữ liệu sai, review     Xây evaluation corpus
-  thực tế                 nhiều                   sớm
+| Item | Convention | Example |
+| --- | --- | --- |
+| Branch | `codex/<KEY>-<short-description>` with the real uppercase Jira key and a lowercase description | `codex/DFL-123-invoice-upload` |
+| Commit | `type(scope): summary [<KEY>]`, with an optional scope and one coherent change per commit | `feat(upload): accept invoice PDFs [DFL-123]` |
+| PR title | Use the same format to describe the complete change | `feat(upload): add private invoice uploads [DFL-123]` |
+| Squash commit on `main` | Retain the reviewed PR title and Jira key in the final subject | `feat(upload): add private invoice uploads [DFL-123]` |
 
-  Chi phí OCR/LLM cao     Không có unit economics Track cost/document,
-                                                  quota
+Use a type that explains the change, such as `feat`, `fix`, `docs`, `test`, or `refactor`. Use the scope where it helps readers locate the change. PR labels can help filter work by area or type. Reserve Git tags for releases such as `v0.1.0`. [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
-  Scope creep             MVP không hoàn thành    Khóa scope
-                                                  invoice-first
+1. Start the branch from `main` with the real work item key. Include the key in the branch name, commit messages, and PR title so each artifact can be found from Jira.
+2. Self-review the diff, run the relevant checks, push the branch, and open the PR against `main`. In the description, link the Jira item, explain why the change is needed and what it does, and report the checks run and their actual results.
+3. Update the affected entries in the feature checklist in the same PR. Mark a feature complete when its acceptance criteria have been verified.
+4. Address review comments and repeat affected checks. The project owner reviews the result, approves it, and decides when to squash merge.
 
-  LLM hallucination       Dữ liệu tài chính sai   Null khi không chắc,
-                                                  validation, human
-                                                  review
+Automatic linking requires the GitHub repository to be connected to the Jira site. After pushing the branch and opening the PR, open the work item's **Development** section to verify the linked branch, commits, and PR. [Connect GitHub Cloud to Jira](https://support.atlassian.com/jira-cloud-administration/docs/integrate-with-github/) · [Reference Jira work items from development tools](https://support.atlassian.com/jira-software-cloud/docs/reference-issues-in-your-development-work/)
 
-  File privacy/security   Rò rỉ dữ liệu           Private storage, signed
-                                                  URLs, authorization
+## 19. Key risks and mitigation
 
-  Worker retry duplicate  Dữ liệu trùng           Idempotency và unique
-                                                  constraints
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Poor OCR on real invoices | Incorrect data and more manual corrections | Build an evaluation corpus early. |
+| High OCR or LLM costs | Unsustainable processing costs | Track cost per document and enforce quotas. |
+| Scope creep | An unfinished MVP | Keep the scope focused on incoming invoices. |
+| Fabricated LLM values | Incorrect financial data | Preserve unknowns as `null`, validate data, and require human review. |
+| File security or privacy failure | Data exposure | Use private storage, signed URLs, and authorization checks. |
+| Duplicate worker retries | Duplicate records | Make jobs idempotent and enforce unique constraints. |
+| Overengineering | Excessive operational work | Use a modular monolith with one OCR provider. |
+| Difficult deployments | An unreliable demo | Use Docker Compose and deploy early. |
+| Lack of users | Unverified product value | Interview people who enter invoices and observe them testing the workflow. |
 
-  Over-engineering        Tốn thời gian vận hành  Modular monolith, một
-                                                  OCR provider
+## 20. Product validation before expansion
 
-  Khó triển khai          Demo không ổn định      Docker Compose và
-                                                  deployment sớm
+1. Recruit three to five people who regularly re-enter incoming supplier invoices from PDFs or images into a spreadsheet or accounting software.
+2. Ask how the invoices arrive and which source formats, including structured files such as XML, are available to them.
+3. Identify the destination for the data and ask to see the spreadsheet columns or import format they use.
+4. Ask which fields they enter, whether they need each line item, and which values they commonly correct.
+5. Record how many documents they process per week or month.
+6. Observe an actual entry and handoff when possible.
+7. Let them upload a small set of representative documents they have permission to use.
+8. Measure elapsed time from upload to approval and active time spent reviewing, correcting, and getting the data into the destination tool.
+9. Compare time and errors against manual entry on the same documents. Check that the exported data is usable in the destination.
+10. Add purchase order matching, email import, or accounting integrations when the evidence shows demand.
 
-  Không có người dùng     Không kiểm chứng được   Phỏng vấn người xử lý
-                          giá trị                 hóa đơn, test workflow
-  -----------------------------------------------------------------------
+Use sample data or documents with sensitive details removed. Obtain permission before using another person's invoices.
 
-------------------------------------------------------------------------
+## 21. Decisions to keep stable during the MVP
 
-## 20. Product validation --- kiểm chứng trước khi mở rộng
+| Decision | MVP approach | Revisit when |
+| --- | --- | --- |
+| Product niche | Incoming invoices first | Users show demand for another document type. |
+| Architecture | Modular monolith and background worker | Independent scaling or ownership requires a different boundary. |
+| API | REST | A specific use case warrants a different interface. |
+| Database | PostgreSQL | The actual workload demonstrates a need for another database. |
+| Queue | Redis and Celery | Messaging requirements become more complex. |
+| OCR | Start with one provider | Evaluation shows inadequate quality or unacceptable cost. |
+| LLM | Optional normalization | A concrete normalization case demonstrates value. |
+| Storage | S3-compatible object storage | New compliance or scale requirements arise. |
+| Status updates | Polling | Polling no longer meets the user's needs. |
+| Deployment | Vercel for the web app, with hosting for the API and worker | Traffic or operational requirements change. |
 
-Trước khi đầu tư vào advanced features:
+Use observed needs to revisit these choices. Keep each implementation decision proportionate to the current workload.
 
-1.  Tìm 3--5 người thường xuyên xử lý hóa đơn hoặc chứng từ.
-2.  Hỏi họ hiện nhận hóa đơn bằng kênh nào.
-3.  Hỏi họ nhập dữ liệu vào đâu.
-4.  Hỏi field nào thường phải sửa.
-5.  Hỏi họ xử lý bao nhiêu tài liệu mỗi tuần/tháng.
-6.  Quan sát một quy trình thực tế nếu có thể.
-7.  Cho họ thử upload một nhóm tài liệu mẫu đã được phép sử dụng.
-8.  Đo thời gian từ upload đến dữ liệu được approve.
-9.  So sánh thời gian và lỗi với cách nhập thủ công.
-10. Chỉ xây PO matching, email import hoặc accounting integrations khi
-    có bằng chứng nhu cầu.
+## 22. Recommended implementation order
 
-Không dùng hóa đơn thật của người khác nếu chưa có quyền sử dụng. Có thể
-bắt đầu với dữ liệu mẫu hoặc tài liệu đã được ẩn thông tin nhạy cảm.
+### Product and workflow
 
-------------------------------------------------------------------------
+DocuFlow turns incoming invoices into structured data that a person can check, approve, and use.
 
-## 21. Các quyết định cần giữ ổn định trong MVP
-
-  -----------------------------------------------------------------------
-  Decision                Chosen approach         Revisit when
-  ----------------------- ----------------------- -----------------------
-  Product niche           Invoice-first           Có bằng chứng nhu cầu
-                                                  loại tài liệu khác
-
-  Architecture            Modular monolith +      Có nhu cầu
-                          worker                  scale/ownership độc lập
-
-  API                     REST                    Có nhu cầu rõ ràng khác
-
-  Database                PostgreSQL              Có workload chứng minh
-                                                  cần hệ khác
-
-  Queue                   Redis + Celery          Có yêu cầu messaging
-                                                  phức tạp hơn
-
-  OCR                     Một provider trước      Evaluation cho thấy
-                                                  chất lượng/chi phí
-                                                  không đạt
-
-  LLM                     Optional normalization  Có case cụ thể chứng
-                                                  minh giá trị
-
-  Storage                 S3-compatible object    Có yêu cầu
-                          storage                 compliance/scale khác
-
-  Status update           Polling                 Polling không còn đáp
-                                                  ứng UX
-
-  Deployment              Vercel + API/worker     Có tải hoặc yêu cầu vận
-                          hosting                 hành mới
-  -----------------------------------------------------------------------
-
-Đây là các quyết định có thể thay đổi khi có dữ liệu thực tế. Không cần
-thiết kế hệ thống để giải quyết trước mọi khả năng tương lai.
-
-------------------------------------------------------------------------
-
-## 22. Kết luận và thứ tự triển khai khuyến nghị
-
-### Sản phẩm
-
-**DocuFlow --- Invoice-first AI Document Processing.**
-
-### Luồng MVP
-
-``` text
+```text
 Upload one invoice PDF
-        |
-        v
-Extract invoice data
-        |
-        v
-Normalize to canonical schema
-        |
-        v
-Validate
-        |
-        v
-Review and correct
-        |
-        v
-Approve
-        |
-        v
-Export CSV / JSON
+  -> Extract invoice data
+  -> Normalize to the canonical schema
+  -> Validate
+  -> Review and correct
+  -> Approve
+  -> Export CSV or JSON
 ```
 
-### Kiến trúc
+### Architecture
 
--   Next.js frontend.
--   FastAPI modular monolith.
--   PostgreSQL.
--   Redis + Celery worker.
--   Private object storage.
--   Azure Document Intelligence.
--   OpenAI API chỉ khi normalization cần thiết.
+- Next.js frontend.
+- FastAPI modular monolith.
+- PostgreSQL database.
+- Redis broker and Celery worker.
+- Private object storage.
+- Azure AI Document Intelligence for invoice extraction.
+- Optional OpenAI API for normalization cases that justify it.
 
-### Việc đầu tiên nên làm
+### Early OCR feasibility check
 
-Đừng bắt đầu bằng dashboard, multi-tenant enterprise features hay toàn
-bộ database schema.
+Use a small set of representative invoices with permission to verify extraction quality before investing in the full integration. For the smallest working example, follow these steps.
 
-Hãy hoàn thành vertical slice nhỏ nhất:
+1. Upload one invoice PDF.
+2. Store the file.
+3. Submit it to the OCR provider.
+4. Retrieve the JSON result.
+5. Map the response to the canonical invoice schema.
+6. Display the result on a simple page.
 
-1.  Upload một invoice PDF.
-2.  Lưu file.
-3.  Gửi file tới OCR provider.
-4.  Nhận kết quả JSON.
-5.  Map sang canonical invoice schema.
-6.  Hiển thị kết quả trên một trang đơn giản.
+Check the invoice number, monetary amounts, and individual line items against the original. Use the result to inform provider selection and the M3 mapping work. Develop the production slices in the M0–M7 order, adding database persistence, background processing, review, approval, and export at their respective milestones. The full dashboard, enterprise tenancy features, and an exhaustive database schema can wait until the workflow warrants them.
 
-Sau khi vertical slice này chạy ổn, bổ sung database persistence,
-background worker, review, approval và export.
+## 23. References
 
-**Thành công của DocuFlow không nằm ở số lượng công nghệ được sử dụng.
-Nó nằm ở việc người dùng có thể đưa một hóa đơn chưa có cấu trúc vào hệ
-thống và nhận lại dữ liệu đủ tin cậy để kiểm tra, phê duyệt và sử
-dụng.**
-
-------------------------------------------------------------------------
-
-## 23. Tài liệu tham khảo
-
-Các tài liệu chính thức nên đọc trong quá trình triển khai:
-
--   Azure AI Document Intelligence --- Invoice model:
-    https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/invoice
--   Azure AI Document Intelligence --- Documentation:
-    https://learn.microsoft.com/azure/ai-services/document-intelligence/
--   Google Document AI --- Processor list:
-    https://cloud.google.com/document-ai/docs/processors-list
--   FastAPI documentation: https://fastapi.tiangolo.com/
--   SQLAlchemy documentation: https://docs.sqlalchemy.org/
--   Alembic documentation: https://alembic.sqlalchemy.org/
--   Celery documentation: https://docs.celeryq.dev/
--   PostgreSQL documentation: https://www.postgresql.org/docs/
--   Next.js documentation: https://nextjs.org/docs
--   Playwright documentation: https://playwright.dev/docs/intro
--   Cloudflare R2 documentation: https://developers.cloudflare.com/r2/
+- [Azure AI Document Intelligence invoice model](https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/invoice)
+- [Azure AI Document Intelligence documentation](https://learn.microsoft.com/azure/ai-services/document-intelligence/)
+- [Google Document AI processor list](https://cloud.google.com/document-ai/docs/processors-list)
+- [FastAPI documentation](https://fastapi.tiangolo.com/)
+- [SQLAlchemy documentation](https://docs.sqlalchemy.org/)
+- [Alembic documentation](https://alembic.sqlalchemy.org/)
+- [Celery documentation](https://docs.celeryq.dev/)
+- [PostgreSQL documentation](https://www.postgresql.org/docs/)
+- [Next.js documentation](https://nextjs.org/docs)
+- [Playwright documentation](https://playwright.dev/docs/intro)
+- [Cloudflare R2 documentation](https://developers.cloudflare.com/r2/)
