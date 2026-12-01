@@ -1175,12 +1175,13 @@ Track work in the **DocuFlow** Jira project (key `DFL`). Keep `main` stable. Use
 
 | Item | Convention | Example |
 | --- | --- | --- |
-| Branch | `codex/<KEY>-<short-description>` with the real uppercase Jira key and a lowercase description | `codex/DFL-123-invoice-upload` |
-| Commit | `type(scope): summary [<KEY>]`, with an optional scope and one coherent change per commit | `feat(upload): accept invoice PDFs [DFL-123]` |
+| First commit | `[DFL-0] <Capitalized English summary>` for repository initialization | `[DFL-0] Preserve the original project blueprint` |
+| Branch | `<type>/<KEY>-<short-description>` with the assigned uppercase Jira key and a lowercase, hyphenated description | `feature/DFL-123-invoice-upload` or `docs/DFL-5-blueprint-checklist` |
+| Subsequent commits | `type(scope): summary [<KEY>]`, with an optional scope and one coherent change per commit | `feat(upload): accept invoice PDFs [DFL-123]` |
 | PR title | Use the same format to describe the complete change | `feat(upload): add private invoice uploads [DFL-123]` |
 | Squash commit on `main` | Retain the reviewed PR title and Jira key in the final subject | `feat(upload): add private invoice uploads [DFL-123]` |
 
-Use a type that explains the change, such as `feat`, `fix`, `docs`, `test`, or `refactor`. Use the scope where it helps readers locate the change. PR labels can help filter work by area or type. Reserve Git tags for releases such as `v0.1.0`. [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+Use `feature/` as the branch prefix for a feature and `feat` as its Conventional Commit type. Other branch prefixes reflect the change, such as `fix/`, `docs/`, `test/`, or `refactor/`. The initial commit uses the reserved bootstrap marker `[DFL-0]`. For subsequent work, copy the assigned key from Jira. PR labels can help filter work by area or type. Reserve Git tags for releases such as `v0.1.0`. [Repository instructions](../../AGENTS.md) · [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 1. Start the branch from `main` with the real work item key. Include the key in the branch name, commit messages, and PR title so each artifact can be found from Jira.
 2. Self-review the diff, run the relevant checks, push the branch, and open the PR against `main`. In the description, link the Jira item, explain why the change is needed and what it does, and report the checks run and their actual results.
