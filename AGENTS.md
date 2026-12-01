@@ -11,7 +11,7 @@ Use these agreements in every chat working on this repository. Read the relevant
 ## Commits and pull requests
 
 - The first commit is `[DFL-0] Preserve the original project blueprint`. The marker `[DFL-0]` identifies repository initialization.
-- For commits on a work branch, use `type(scope): summary [JIRA-KEY]` in English. The scope is optional. Use `feat` for feature commits, as in `feat(upload): accept invoice PDFs [DFL-123]`. Put the full issue key in square brackets at the end.
+- For every work-branch commit, use `type(scope): summary` in English and omit the Jira key from the subject. The scope is required and names the area changed, as in `docs(workflow): document Jira-first PR titles` or `feat(upload): accept invoice PDFs`.
 - Title each PR `[JIRA-KEY] Capitalized English summary`, for example `[DFL-5] Standardize the blueprint and add the feature checklist`. Use the reviewed PR title as the squash commit subject on `main`. In the PR body, link the Jira item, describe what changed and why, and report the checks actually run.
 - Self-review and run the relevant checks before pushing the branch and opening a PR against `main`. Address feedback and verify the PR link in Jira. The project owner approves and decides when to squash merge.
 

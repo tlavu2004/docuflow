@@ -1177,18 +1177,18 @@ Track work in the **DocuFlow** Jira project (key `DFL`). Keep `main` stable. Use
 | --- | --- | --- |
 | First commit | `[DFL-0] <Capitalized English summary>` for repository initialization | `[DFL-0] Preserve the original project blueprint` |
 | Branch | `<type>/<KEY>-<short-description>` with the assigned uppercase Jira key and a lowercase, hyphenated description | `feature/DFL-123-invoice-upload` or `docs/DFL-5-blueprint-checklist` |
-| Topic-branch commit | `type(scope): summary [<KEY>]`, with an optional scope and one coherent change per commit | `feat(upload): accept invoice PDFs [DFL-123]` |
+| Topic-branch commit | `type(scope): summary`. The scope must name the affected component or area. Describe one change and omit the Jira key from the subject. | `docs(workflow): document Jira-first PR titles` |
 | PR title | `[JIRA-KEY] Capitalized English summary` describing the complete change | `[DFL-5] Standardize the blueprint and add the feature checklist` |
 | Squash commit on `main` | Use the reviewed PR title verbatim as the commit subject | `[DFL-5] Standardize the blueprint and add the feature checklist` |
 
 Use `feature/` as the branch prefix for a feature and `feat` as its Conventional Commit type. Other branch prefixes reflect the change, such as `fix/`, `docs/`, `test/`, or `refactor/`. The initial commit uses the reserved bootstrap marker `[DFL-0]`. For subsequent work, copy the assigned key from Jira. PR labels can help filter work by area or type. Reserve Git tags for releases such as `v0.1.0`. [Repository instructions](../../AGENTS.md) · [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
-1. Start the branch from `main` with the real work item key. Include the key in the branch name, commit messages, and PR title so each artifact can be found from Jira.
+1. Start the branch from `main`. Include the assigned Jira key in the branch name and PR title.
 2. Self-review the diff, run the relevant checks, push the branch, and open the PR against `main`. In the description, link the Jira item, explain why the change is needed and what it does, and report the checks run and their actual results.
 3. Update the affected entries in the feature checklist in the same PR. Mark a feature complete when its acceptance criteria have been verified.
 4. Address review comments and repeat affected checks. The project owner reviews the result, approves it, and decides when to squash merge.
 
-Automatic linking requires the GitHub repository to be connected to the Jira site. After pushing the branch and opening the PR, open the work item's **Development** section to verify the linked branch, commits, and PR. [Connect GitHub Cloud to Jira](https://support.atlassian.com/jira-cloud-administration/docs/integrate-with-github/) · [Reference Jira work items from development tools](https://support.atlassian.com/jira-software-cloud/docs/reference-issues-in-your-development-work/)
+Automatic linking requires the GitHub repository to be connected to the Jira site. During review, open the work item's **Development** section to verify the linked branch and PR. Jira links an individual commit when its message contains the work item key. After merging, verify the squash commit there using the key in its subject. [Connect GitHub Cloud to Jira](https://support.atlassian.com/jira-cloud-administration/docs/integrate-with-github/) · [Reference Jira work items from development tools](https://support.atlassian.com/jira-software-cloud/docs/reference-issues-in-your-development-work/)
 
 ## 19. Key risks and mitigation
 
