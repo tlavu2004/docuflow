@@ -1177,9 +1177,9 @@ Track work in the **DocuFlow** Jira project (key `DFL`). Keep `main` stable. Use
 | --- | --- | --- |
 | First commit | `[DFL-0] <Capitalized English summary>` for repository initialization | `[DFL-0] Preserve the original project blueprint` |
 | Branch | `<type>/<KEY>-<short-description>` with the assigned uppercase Jira key and a lowercase, hyphenated description | `feature/DFL-123-invoice-upload` or `docs/DFL-5-blueprint-checklist` |
-| Subsequent commits | `type(scope): summary [<KEY>]`, with an optional scope and one coherent change per commit | `feat(upload): accept invoice PDFs [DFL-123]` |
-| PR title | Use the same format to describe the complete change | `feat(upload): add private invoice uploads [DFL-123]` |
-| Squash commit on `main` | Retain the reviewed PR title and Jira key in the final subject | `feat(upload): add private invoice uploads [DFL-123]` |
+| Topic-branch commit | `type(scope): summary [<KEY>]`, with an optional scope and one coherent change per commit | `feat(upload): accept invoice PDFs [DFL-123]` |
+| PR title | `[JIRA-KEY] Capitalized English summary` describing the complete change | `[DFL-5] Standardize the blueprint and add the feature checklist` |
+| Squash commit on `main` | Use the reviewed PR title verbatim as the commit subject | `[DFL-5] Standardize the blueprint and add the feature checklist` |
 
 Use `feature/` as the branch prefix for a feature and `feat` as its Conventional Commit type. Other branch prefixes reflect the change, such as `fix/`, `docs/`, `test/`, or `refactor/`. The initial commit uses the reserved bootstrap marker `[DFL-0]`. For subsequent work, copy the assigned key from Jira. PR labels can help filter work by area or type. Reserve Git tags for releases such as `v0.1.0`. [Repository instructions](../../AGENTS.md) · [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 

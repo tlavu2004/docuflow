@@ -10,9 +10,9 @@ Use these agreements in every chat working on this repository. Read the relevant
 
 ## Commits and pull requests
 
-- The repository's first commit is the sole naming exception. Start its subject with `[DFL-0]`, then a space and a capitalized English summary. Its subject is `[DFL-0] Preserve the original project blueprint`. The marker identifies repository initialization.
-- For subsequent commits, use `type(scope): summary [JIRA-KEY]` in English. The scope is optional. Use `feat` for feature commits, as in `feat(upload): accept invoice PDFs [DFL-123]`. Put the full issue key in square brackets at the end.
-- Title the PR using the same convention as its eventual squash commit. In the PR body, link the Jira item, describe what changed and why, and report the checks actually run.
+- The first commit is `[DFL-0] Preserve the original project blueprint`. The marker `[DFL-0]` identifies repository initialization.
+- For commits on a work branch, use `type(scope): summary [JIRA-KEY]` in English. The scope is optional. Use `feat` for feature commits, as in `feat(upload): accept invoice PDFs [DFL-123]`. Put the full issue key in square brackets at the end.
+- Title each PR `[JIRA-KEY] Capitalized English summary`, for example `[DFL-5] Standardize the blueprint and add the feature checklist`. Use the reviewed PR title as the squash commit subject on `main`. In the PR body, link the Jira item, describe what changed and why, and report the checks actually run.
 - Self-review and run the relevant checks before pushing the branch and opening a PR against `main`. Address feedback and verify the PR link in Jira. The project owner approves and decides when to squash merge.
 
 ## Documentation
